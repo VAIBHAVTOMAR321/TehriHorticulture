@@ -430,7 +430,6 @@ const VegetableReport = () => {
                 <div className="vegetable-report-sheet-wrap">
                   <div className="vegetable-report-sheet">
 <div className="vegetable-report-title">
-                       <strong>अ</strong>
                        <h4 style={{ fontSize: "1.15rem", fontWeight: 700, margin: 0, color: "#2a4682" }}>औद्योगिक फसलों के माहवार क्षेत्रफल / उत्पादन के आंकड़े</h4>
                        <div>वर्ष <strong>{financialYearShort}</strong></div>
                        <div>माह — <strong>{reportMonthLabel} {entryYearFromMonth(entryFinancialYear, entryMonth)}</strong></div>

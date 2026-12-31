@@ -40,12 +40,19 @@ const DemandGenerate = () => {
   const [editingDemandByCenter, setEditingDemandByCenter] = useState(null);
   const [creatingDemand, setCreatingDemand] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [schemeComponents, setSchemeComponents] = useState([]);
+  const [schemeComponentsLoading, setSchemeComponentsLoading] = useState(false);
+  const [schemeComponentsError, setSchemeComponentsError] = useState("");
+  const [isOtherComponent, setIsOtherComponent] = useState(false);
+  const [isOtherSubComponent, setIsOtherSubComponent] = useState(false);
+  const [isOtherUnit, setIsOtherUnit] = useState(false);
   const [newDemand, setNewDemand] = useState({
+    scheme_name: "",
+    component: "",
     sub_investment_name: "",
     unit: "",
     allocated_quantity: "",
     rate: "",
-    scheme_name: "",
   });
 
   /* 🔐 Auth check */
@@ -89,7 +96,60 @@ const DemandGenerate = () => {
   useEffect(() => {
     fetchDemands();
     fetchCenterDemands();
+    fetchSchemeComponents();
   }, []);
+
+  /* 📥 GET schemes and their components */
+  const fetchSchemeComponents = async () => {
+    setSchemeComponentsLoading(true);
+    setSchemeComponentsError("");
+    try {
+      const res = await fetch(`${API_BASE}/scheme-components/`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const response = await res.json();
+      const rows = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.data)
+          ? response.data
+          : [];
+      setSchemeComponents(rows);
+    } catch (err) {
+      console.error("योजना और उप-मद लाने में त्रुटि:", err);
+      setSchemeComponentsError("योजना की सूची लाने में त्रुटि। कृपया पुनः प्रयास करें।");
+      setSchemeComponents([]);
+    } finally {
+      setSchemeComponentsLoading(false);
+    }
+  };
+
+  const selectedScheme = schemeComponents.find(
+    (scheme) => scheme.scheme_name === newDemand.scheme_name,
+  );
+
+  const availableComponents = Array.from(
+    new Set(
+      (selectedScheme?.components || [])
+        .map((item) => item.component)
+        .filter(Boolean),
+    ),
+  );
+
+  const selectedComponentItems = (selectedScheme?.components || []).filter(
+    (item) => item.component === newDemand.component,
+  );
+
+  const availableSubComponents = Array.from(
+    new Set(selectedComponentItems.map((item) => item.sub_component).filter(Boolean)),
+  );
+
+  const availableUnits = Array.from(
+    new Set(
+      selectedComponentItems
+        .filter((item) => item.sub_component === newDemand.sub_investment_name)
+        .map((item) => item.sub_component_unit)
+        .filter(Boolean),
+    ),
+  );
 
   const handleNewDemandChange = ({ target: { name, value } }) => {
     setNewDemand((current) => ({ ...current, [name]: value }));
@@ -136,12 +196,16 @@ const DemandGenerate = () => {
 
       setSuccess("डिमांड सफलतापूर्वक जनरेट की गई");
       setNewDemand({
+        scheme_name: "",
+        component: "",
         sub_investment_name: "",
         unit: "",
         allocated_quantity: "",
         rate: "",
-        scheme_name: "",
       });
+      setIsOtherComponent(false);
+      setIsOtherSubComponent(false);
+      setIsOtherUnit(false);
       setShowCreateModal(false);
       await fetchDemands();
       setTimeout(() => setSuccess(""), 3000);
@@ -548,33 +612,262 @@ const DemandGenerate = () => {
         <Form onSubmit={handleCreateDemand}>
           <Modal.Body>
             <Row className="g-3">
+              <Col md={12}>
+                <Form.Group>
+                  <Form.Label>योजना का नाम</Form.Label>
+                  <Form.Select
+                    name="scheme_name"
+                    value={newDemand.scheme_name}
+                    onChange={(e) =>
+                      setNewDemand((current) => ({
+                        ...current,
+                        scheme_name: e.target.value,
+                        component: "",
+                        sub_investment_name: "",
+                        unit: "",
+                      }))
+                    }
+                    onBlur={() => {
+                      setIsOtherComponent(false);
+                      setIsOtherSubComponent(false);
+                      setIsOtherUnit(false);
+                    }}
+                    required
+                    disabled={schemeComponentsLoading}
+                  >
+                    <option value="">
+                      {schemeComponentsLoading ? "योजनाएँ लोड हो रही हैं..." : "योजना चुनें"}
+                    </option>
+                    {schemeComponents.map((scheme) => (
+                      <option key={scheme.id} value={scheme.scheme_name}>
+                        {scheme.scheme_name}
+                      </option>
+                    ))}
+                  </Form.Select>
+                  {schemeComponentsError && (
+                    <Form.Text className="text-danger">
+                      {schemeComponentsError}
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="sm"
+                        className="p-0 ms-2"
+                        onClick={fetchSchemeComponents}
+                      >
+                        पुनः प्रयास करें
+                      </Button>
+                    </Form.Text>
+                  )}
+                </Form.Group>
+              </Col>
+
+              <Col md={6}>
+                <Form.Group>
+                  <Form.Label>मद का नाम (Component)</Form.Label>
+                  {isOtherComponent ? (
+                    <Form.Control
+                      autoFocus
+                      name="component"
+                      value={newDemand.component}
+                      onChange={(e) =>
+                        setNewDemand((current) => ({
+                          ...current,
+                          component: e.target.value,
+                          sub_investment_name: "",
+                          unit: "",
+                        }))
+                      }
+                      placeholder="मद का नाम दर्ज करें"
+                      required
+                    />
+                  ) : (
+                    <Form.Select
+                      value={newDemand.component}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value === "__OTHER__") {
+                          setIsOtherComponent(true);
+                          setNewDemand((current) => ({
+                            ...current,
+                            component: "",
+                            sub_investment_name: "",
+                            unit: "",
+                          }));
+                        } else {
+                          setIsOtherComponent(false);
+                          setNewDemand((current) => ({
+                            ...current,
+                            component: value,
+                            sub_investment_name: "",
+                            unit: "",
+                          }));
+                        }
+                        setIsOtherSubComponent(false);
+                        setIsOtherUnit(false);
+                      }}
+                      required
+                      disabled={!newDemand.scheme_name}
+                    >
+                      <option value="">मद चुनें</option>
+                      {availableComponents.map((component) => (
+                        <option key={component} value={component}>
+                          {component}
+                        </option>
+                      ))}
+                      <option value="__OTHER__">अन्य</option>
+                    </Form.Select>
+                  )}
+                  {isOtherComponent && (
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="sm"
+                      className="px-0"
+                      onClick={() => {
+                        setIsOtherComponent(false);
+                        setNewDemand((current) => ({ ...current, component: "" }));
+                      }}
+                    >
+                      सूची से चुनें
+                    </Button>
+                  )}
+                </Form.Group>
+              </Col>
+
               <Col md={6}>
                 <Form.Group>
                   <Form.Label>उप-मद का नाम</Form.Label>
-                  <Form.Control
-                    name="sub_investment_name"
-                    value={newDemand.sub_investment_name}
-                    onChange={handleNewDemandChange}
-                    required
-                  />
+                  {isOtherSubComponent ? (
+                    <Form.Control
+                      autoFocus
+                      name="sub_investment_name"
+                      value={newDemand.sub_investment_name}
+                      onChange={(e) =>
+                        setNewDemand((current) => ({
+                          ...current,
+                          sub_investment_name: e.target.value,
+                          unit: "",
+                        }))
+                      }
+                      placeholder="उप-मद का नाम दर्ज करें"
+                      required
+                      disabled={!newDemand.scheme_name}
+                    />
+                  ) : (
+                    <Form.Select
+                      value={newDemand.sub_investment_name}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value === "__OTHER__") {
+                          setIsOtherSubComponent(true);
+                          setNewDemand((current) => ({
+                            ...current,
+                            sub_investment_name: "",
+                            unit: "",
+                          }));
+                        } else {
+                          setIsOtherSubComponent(false);
+                          setNewDemand((current) => ({
+                            ...current,
+                            sub_investment_name: value,
+                            unit: "",
+                          }));
+                        }
+                        setIsOtherUnit(false);
+                      }}
+                      required
+                      disabled={!newDemand.scheme_name}
+                    >
+                      <option value="">उप-मद चुनें</option>
+                      {availableSubComponents.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                      <option value="__OTHER__">अन्य</option>
+                    </Form.Select>
+                  )}
+                  {isOtherSubComponent && (
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="sm"
+                      className="px-0"
+                      onClick={() => {
+                        setIsOtherSubComponent(false);
+                        setNewDemand((current) => ({
+                          ...current,
+                          sub_investment_name: "",
+                        }));
+                      }}
+                    >
+                      सूची से चुनें
+                    </Button>
+                  )}
                 </Form.Group>
               </Col>
+
               <Col md={6}>
                 <Form.Group>
                   <Form.Label>इकाई</Form.Label>
-                  <Form.Control
-                    name="unit"
-                    value={newDemand.unit}
-                    onChange={handleNewDemandChange}
-                    required
-                  />
+                  {isOtherUnit ? (
+                    <Form.Control
+                      autoFocus
+                      name="unit"
+                      value={newDemand.unit}
+                      onChange={handleNewDemandChange}
+                      placeholder="नई इकाई दर्ज करें"
+                      required
+                      disabled={!newDemand.sub_investment_name}
+                    />
+                  ) : (
+                    <Form.Select
+                      value={newDemand.unit}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value === "__OTHER__") {
+                          setIsOtherUnit(true);
+                          setNewDemand((current) => ({ ...current, unit: "" }));
+                        } else {
+                          setIsOtherUnit(false);
+                          setNewDemand((current) => ({ ...current, unit: value }));
+                        }
+                      }}
+                      required
+                      disabled={!newDemand.sub_investment_name}
+                    >
+                      <option value="">इकाई चुनें</option>
+                      {availableUnits.map((unit) => (
+                        <option key={unit} value={unit}>
+                          {unit}
+                        </option>
+                      ))}
+                      <option value="__OTHER__">अन्य</option>
+                    </Form.Select>
+                  )}
+                  {isOtherUnit && (
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="sm"
+                      className="px-0"
+                      onClick={() => {
+                        setIsOtherUnit(false);
+                        setNewDemand((current) => ({ ...current, unit: "" }));
+                      }}
+                    >
+                      सूची से चुनें
+                    </Button>
+                  )}
                 </Form.Group>
               </Col>
-              <Col md={6}>
+
+                            <Col md={6}>
                 <Form.Group>
                   <Form.Label>कुल लक्ष्य</Form.Label>
                   <Form.Control
                     type="number"
+                    min="0"
                     step="0.01"
                     name="allocated_quantity"
                     value={newDemand.allocated_quantity}
@@ -588,6 +881,7 @@ const DemandGenerate = () => {
                   <Form.Label>दर</Form.Label>
                   <Form.Control
                     type="number"
+                    min="0"
                     step="0.01"
                     name="rate"
                     value={newDemand.rate}
@@ -596,21 +890,10 @@ const DemandGenerate = () => {
                   />
                 </Form.Group>
               </Col>
-              <Col md={6}>
+              <Col md={12}>
                 <Form.Group>
                   <Form.Label>केंद्र का नाम</Form.Label>
                   <Form.Control value={centerData.centerName || ""} readOnly />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>योजना का नाम</Form.Label>
-                  <Form.Control
-                    name="scheme_name"
-                    value={newDemand.scheme_name}
-                    onChange={handleNewDemandChange}
-                    required
-                  />
                 </Form.Group>
               </Col>
             </Row>
