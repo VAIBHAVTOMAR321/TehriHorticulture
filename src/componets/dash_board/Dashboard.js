@@ -1147,7 +1147,7 @@ const SummaryMadUpMadTable = ({ data }) => {
                 return cells;
               })}
               <th>आवंटित मात्रा</th>
-              <th>वित्तीय (₹)</th>
+              <th>राज्य सहायता (₹)</th>
             </tr>
           </thead>
 
@@ -1910,7 +1910,7 @@ const DynamicReportTabs = ({ sourceData }) => {
 
     const subColumns = saleMode
       ? ['कृषक अंश प्रति इकाई (₹)', 'आवंटित मात्रा ', 'कृषक अंश (₹)']
-      : ['आवंटित मात्रा ', 'वित्तीय (₹)'];
+      : ['आवंटित मात्रा ', 'राज्य सहायता (₹)'];
 
     const hierarchyDefs = enableHierarchyFilters
       ? (upmadMode
