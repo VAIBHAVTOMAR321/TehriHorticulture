@@ -36,7 +36,7 @@ const translations = {
   farmerSellingRate: "कृषक विदर (प्रति इकाई)",
   farmerSubsidyRate: "कृषक अनुदान दर (प्रति इकाई)",
   anudanName: "योजना",
-  remark: "रिमार्क",
+  remark: "टिप्पणी",
   billDate: "पंजीकरण तिथि",
   loading: "लोड हो रहा है...",
   networkError: "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें।",
@@ -372,7 +372,7 @@ const rashiColumnLabelExcel = {
   farmerSellingRate: 'कृषक विदर (प्रति इकाई)',
   farmerSubsidyRate: 'कृषक अनुदान दर (प्रति इकाई)',
   anudanName: 'योजना',
-  remark: 'रिमार्क',
+  remark: 'टिप्पणी',
   billDate: 'पंजीकरण तिथि'
 };
 

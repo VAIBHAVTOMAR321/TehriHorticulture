@@ -90,7 +90,7 @@ const translations = {
   amountOfSubsidy: "राज्य सहायता राशि (रु0)",
   totalAmount: "कुल राशि (रु0)",
   anudanName: "अनुदान वहन योजना",
-  remark: "रिमार्क",
+  remark: "टिप्पणी",
   billDate: "पंजीकरण तिथि",
   selectOption: "चुनें",
 };
