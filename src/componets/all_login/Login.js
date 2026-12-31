@@ -15,7 +15,7 @@ export default function Login() {
   const kenraNames = [
     "अखोरी",
     "अंजनीसैंण",
-    "अच्चरीखूंट",
+    "आच्चरीखूंट",
     "गाजा",
     "गर्केत",
     "घनसाली",

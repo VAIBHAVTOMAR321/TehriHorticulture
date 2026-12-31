@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 const centres = [
    "अखोरी",
   "अंजनीसैंण",
-  "अच्चरीखूंट",
+  "आच्चरीखूंट",
   "गाजा",
   "गर्केत",
   "घनसाली",
@@ -68,7 +68,7 @@ const varietiesByCentre = {
     "बंदगोभी Bajwa60",
     "फूलगोभी AZCL-900",
   ],
-  "अच्चरीखूंट": [
+  "आच्चरीखूंट": [
     "ब्रोकली Rock 001",
     "बैंगन BSHB-33 (Navin)",
     "टमाटर Sindhu",

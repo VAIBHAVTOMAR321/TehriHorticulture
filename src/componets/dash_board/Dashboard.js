@@ -676,7 +676,7 @@ const SummaryFilteredTable = ({ data }) => {
         </select>
       </div>
 
-      <div className="report-top-summary-title">▣ योजना-वार वित्तीय एवं भौतिक सारांश</div>
+      <div className="report-top-summary-title">▣ योजना-वार राज्य सहायता एवं आवंटित मात्रा सारांश</div>
 
       <div style={{ overflowX: 'auto' }}>
         <table className="report-top-summary-table">
@@ -1931,7 +1931,7 @@ const DynamicReportTabs = ({ sourceData }) => {
   //   लाभार्थी
   //
   // Existing API data is used without changing the underlying records.
-  // भौतिक = allocated_quantity; financial fields map to their API amount fields.
+  // आवंटित मात्रा= allocated_quantity; financial fields map to their API amount fields.
   // लाभार्थी is read from an existing beneficiary field if the API provides
   // one; otherwise it is shown as "-". No beneficiary value is invented.
   // ============================================================================
@@ -2583,7 +2583,7 @@ const DynamicReportTabs = ({ sourceData }) => {
               onClear={clearSummaryDateFilter}
             />
 
-            {/* सारांश देखें + योजना-वार वित्तीय/भौतिक सारांश */}
+            {/* सारांश देखें + योजना-वार राज्य सहायता/आवंटित मात्रासारांश */}
             <SummaryFilteredTable data={summaryRows} />
 
             <h6 className="dynamic-report-subtitle">1) योजना के अनुसार सारांश</h6>

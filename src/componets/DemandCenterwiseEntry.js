@@ -309,7 +309,7 @@ const SummaryFilteredTable = ({ data }) => {
       </div>
 
       <div className="report-top-summary-title">
-        ▣ योजना-वार वित्तीय एवं भौतिक सारांश
+        ▣ योजना-वार राज्य सहायता एवं आवंटित मात्रा सारांश
       </div>
 
       <div style={{ overflowX: "auto" }}>
@@ -2671,7 +2671,7 @@ const DynamicReportTabs = ({ sourceData, centerTitle }) => {
           <div className="dynamic-report-panel">
             <h5>{fixedPlan || "4401 बिक्री हेतु"} — योजना के अनुसार</h5>
             <p className="dynamic-report-note">
-              यह शीट केवल 4401 बिक्री हेतु की पंक्तियाँ दिखाती है। भौतिक =
+              यह शीट केवल 4401 बिक्री हेतु की पंक्तियाँ दिखाती है। आवंटित मात्रा=
               आवंटित मात्रा, कृषक अंश = कृषक अंश राशि, और कुल राशि = कुल राशि।
             </p>
 

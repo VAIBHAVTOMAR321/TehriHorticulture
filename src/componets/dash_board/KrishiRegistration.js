@@ -75,7 +75,7 @@ const centerDetails = [
   { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "साबली" },
   { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "श्रीकोट" },
   { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "थत्यूड़" },
-  { vikas_khand_name: "कीर्तिनगर", vidhan_sabha_name: "देवप्रयाग", center_name: "अच्चरीखूंट" },
+  { vikas_khand_name: "कीर्तिनगर", vidhan_sabha_name: "देवप्रयाग", center_name: "आच्चरीखूंट" },
   { vikas_khand_name: "कीर्तिनगर", vidhan_sabha_name: "देवप्रयाग", center_name: "हिसरियाखाल" },
   { vikas_khand_name: "कीर्तिनगर", vidhan_sabha_name: "देवप्रयाग", center_name: "कीर्तिनगर" },
   { vikas_khand_name: "कीर्तिनगर", vidhan_sabha_name: "देवप्रयाग", center_name: "न्युली" },
