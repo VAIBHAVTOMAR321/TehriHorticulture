@@ -607,29 +607,47 @@ const SummaryFilteredTable = ({ data }) => {
     data.forEach(row => {
       const plan = row.vahan || 'अन्य';
       if (!map.has(plan)) {
-        map.set(plan, { quantity: 0, financial: 0 });
+        map.set(plan, { quantity: 0, farmerShare: 0, financial: 0, total: 0 });
       }
 
       const item = map.get(plan);
       item.quantity += Number(row.matra) || 0;
+      item.farmerShare += Number(row.ansh) || 0;
       item.financial += Number(row.anudan) || 0;
+      item.total += Number(row.kul) || 0;
     });
 
     return [...map.entries()]
-      .filter(([, value]) => value.quantity > 0 || value.financial > 0)
-      .sort((a, b) => b[1].financial - a[1].financial);
-  }, [data]);
+      .filter(([, value]) =>
+        value.quantity > 0 ||
+        value.farmerShare > 0 ||
+        value.financial > 0 ||
+        value.total > 0
+      )
+      .sort((a, b) => b[1][summaryMode] - a[1][summaryMode]);
+  }, [data, summaryMode]);
 
-  const total = summary.reduce(
-    (sum, [, value]) =>
-      sum + (summaryMode === 'financial' ? value.financial : value.quantity),
-    0
+  const totals = summary.reduce(
+    (result, [, value]) => ({
+      quantity: result.quantity + value.quantity,
+      farmerShare: result.farmerShare + value.farmerShare,
+      financial: result.financial + value.financial,
+      total: result.total + value.total,
+    }),
+    { quantity: 0, farmerShare: 0, financial: 0, total: 0 }
   );
 
   const formatInteger = value =>
     new Intl.NumberFormat('en-IN', {
       maximumFractionDigits: 0,
     }).format(Math.round(Number(value) || 0));
+  const formatCurrency = value =>
+    new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(value) || 0);
 
   return (
     <div className="scheme-wise-financial-summary report-top-summary">
@@ -643,7 +661,7 @@ const SummaryFilteredTable = ({ data }) => {
             fontWeight: 700,
           }}
         >
-          सारांश देखें:
+          सारांश क्रम:
         </label>
 
         <select
@@ -653,47 +671,50 @@ const SummaryFilteredTable = ({ data }) => {
         >
           <option value="financial">राज्य सहायता के अनुसार</option>
           <option value="quantity">आवंटित मात्रा के अनुसार</option>
+          <option value="farmerShare">कृषक अंश के अनुसार</option>
+          <option value="total">कुल राशि के अनुसार</option>
         </select>
       </div>
 
-      <div className="report-top-summary-title">
-        ▣ योजना-वार {summaryMode === 'financial'
-          ? 'वित्तीय सारांश'
-          : 'आवंटित मात्रा सारांश'}
-      </div>
+      <div className="report-top-summary-title">▣ योजना-वार वित्तीय एवं भौतिक सारांश</div>
 
       <div style={{ overflowX: 'auto' }}>
         <table className="report-top-summary-table">
           <thead>
             <tr>
-              {summary.map(([plan]) => (
-                <th key={`top-summary-head-${plan}`}>{plan}</th>
-              ))}
-              <th>कुल (Total)</th>
+              <th>योजना</th>
+              <th>आवंटित मात्रा</th>
+              <th>कृषक अंश (रु0)</th>
+              <th>राज्य सहायता (रु0)</th>
+              <th>कुल राशि (रु0)</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              {summary.map(([plan, value]) => {
-                const displayValue =
-                  summaryMode === 'financial'
-                    ? value.financial
-                    : value.quantity;
-
-                return (
-                  <td key={`top-summary-value-${plan}`}>
-                    {summaryMode === 'financial' ? '₹' : ''}
-                    {formatInteger(displayValue)}
-                  </td>
-                );
-              })}
-
-              <td className="report-top-summary-total">
-                {summaryMode === 'financial' ? '₹' : ''}
-                {formatInteger(total)}
-              </td>
-            </tr>
+            {summary.length ? summary.map(([plan, value]) => (
+              <tr key={`top-summary-row-${plan}`}>
+                <td>{plan}</td>
+                <td>{formatInteger(value.quantity)}</td>
+                <td>{formatCurrency(value.farmerShare)}</td>
+                <td>{formatCurrency(value.financial)}</td>
+                <td>{formatCurrency(value.total)}</td>
+              </tr>
+            )) : (
+              <tr>
+                <td colSpan="5" className="dynamic-report-empty">कोई डेटा उपलब्ध नहीं</td>
+              </tr>
+            )}
           </tbody>
+          {summary.length > 0 && (
+            <tfoot>
+              <tr className="report-total-values-row">
+                <th>योग</th>
+                <th>{formatInteger(totals.quantity)}</th>
+                <th>{formatCurrency(totals.farmerShare)}</th>
+                <th>{formatCurrency(totals.financial)}</th>
+                <th>{formatCurrency(totals.total)}</th>
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
     </div>
@@ -743,17 +764,25 @@ const SummaryMadUpMadTable = ({ data }) => {
     return summaryWiseAnchorRefs.current[filterId];
   };
   const [summaryWiseSummaryMode, setSummaryWiseSummaryMode] = useState('financial');
-  // Only these three table columns can be shown/hidden from the column selector.
+  // Financial columns can be shown or hidden independently for each plan.
   const [summaryWiseVisibleColumns, setSummaryWiseVisibleColumns] = useState(null);
   const summaryWiseColumnDefs = [
     { key: 'ikai', label: 'इकाई' },
     { key: 'matra', label: 'आवंटित मात्रा ' },
+    { key: 'ansh', label: 'कृषक अंश (रु0)' },
     { key: 'anudan', label: 'राज्य सहायता (रु0)' },
+    { key: 'kul', label: 'कुल राशि (रु0)' },
   ];
   const summaryWiseShowIkai = summaryWiseVisibleColumns === null || summaryWiseVisibleColumns.includes('ikai');
   const summaryWiseShowMatra = summaryWiseVisibleColumns === null || summaryWiseVisibleColumns.includes('matra');
+  const summaryWiseShowAnsh = summaryWiseVisibleColumns === null || summaryWiseVisibleColumns.includes('ansh');
   const summaryWiseShowAnudan = summaryWiseVisibleColumns === null || summaryWiseVisibleColumns.includes('anudan');
-  const summaryWisePlanColumnCount = (summaryWiseShowMatra ? 1 : 0) + (summaryWiseShowAnudan ? 1 : 0);
+  const summaryWiseShowKul = summaryWiseVisibleColumns === null || summaryWiseVisibleColumns.includes('kul');
+  const summaryWisePlanColumnCount =
+    (summaryWiseShowMatra ? 1 : 0) +
+    (summaryWiseShowAnsh ? 1 : 0) +
+    (summaryWiseShowAnudan ? 1 : 0) +
+    (summaryWiseShowKul ? 1 : 0);
 
   const viewConfig = {
     mad: { field: 'nivesh', label: 'मद का नाम' },
@@ -872,7 +901,9 @@ const SummaryMadUpMadTable = ({ data }) => {
       if (!map.has(key)) {
         map.set(key, {
           physical: {},
+          farmerShare: {},
           financial: {},
+          total: {},
           units: new Set(),
         });
       }
@@ -881,7 +912,10 @@ const SummaryMadUpMadTable = ({ data }) => {
       const plan = r.vahan || 'अन्य';
 
       group.physical[plan] = (group.physical[plan] || 0) + (Number(r.matra) || 0);
+      group.farmerShare[plan] =
+        (group.farmerShare[plan] || 0) + (Number(r.ansh) || 0);
       group.financial[plan] = (group.financial[plan] || 0) + (Number(r.anudan) || 0);
+      group.total[plan] = (group.total[plan] || 0) + (Number(r.kul) || 0);
 
       if (r.ikai) group.units.add(r.ikai);
     });
@@ -943,20 +977,31 @@ const SummaryMadUpMadTable = ({ data }) => {
     if (summaryWiseShowIkai) headers.push('इकाई');
     selectedPlans.forEach(plan => {
       if (summaryWiseShowMatra) headers.push(`${plan} — आवंटित मात्रा`);
+      if (summaryWiseShowAnsh) headers.push(`${plan} — कृषक अंश (रु.)`);
       if (summaryWiseShowAnudan) headers.push(`${plan} — राज्य सहायता (रु.)`);
+      if (summaryWiseShowKul) headers.push(`${plan} — कुल राशि (रु.)`);
     });
-    headers.push('कुल आवंटित मात्रा', 'कुल वित्तीय (रु.)');
+    headers.push(
+      'कुल आवंटित मात्रा',
+      'कुल कृषक अंश (रु.)',
+      'कुल राज्य सहायता (रु.)',
+      'कुल राशि (रु.)',
+    );
 
     const rows = groupedRows.map(([name, group], index) => {
       const row = [index + 1, name];
       if (summaryWiseShowIkai) row.push([...group.units].join(', ') || '-');
       selectedPlans.forEach(plan => {
         if (summaryWiseShowMatra) row.push(group.physical[plan] || 0);
+        if (summaryWiseShowAnsh) row.push(group.farmerShare[plan] || 0);
         if (summaryWiseShowAnudan) row.push(group.financial[plan] || 0);
+        if (summaryWiseShowKul) row.push(group.total[plan] || 0);
       });
       row.push(
         selectedPlans.reduce((sum, plan) => sum + (group.physical[plan] || 0), 0),
-        selectedPlans.reduce((sum, plan) => sum + (group.financial[plan] || 0), 0)
+        selectedPlans.reduce((sum, plan) => sum + (group.farmerShare[plan] || 0), 0),
+        selectedPlans.reduce((sum, plan) => sum + (group.financial[plan] || 0), 0),
+        selectedPlans.reduce((sum, plan) => sum + (group.total[plan] || 0), 0)
       );
       return row;
     });
@@ -965,11 +1010,15 @@ const SummaryMadUpMadTable = ({ data }) => {
     if (summaryWiseShowIkai) totalRow.push('');
     selectedPlans.forEach(plan => {
       if (summaryWiseShowMatra) totalRow.push(groupedRows.reduce((sum, [, group]) => sum + (group.physical[plan] || 0), 0));
+      if (summaryWiseShowAnsh) totalRow.push(groupedRows.reduce((sum, [, group]) => sum + (group.farmerShare[plan] || 0), 0));
       if (summaryWiseShowAnudan) totalRow.push(groupedRows.reduce((sum, [, group]) => sum + (group.financial[plan] || 0), 0));
+      if (summaryWiseShowKul) totalRow.push(groupedRows.reduce((sum, [, group]) => sum + (group.total[plan] || 0), 0));
     });
     totalRow.push(
       groupedRows.reduce((sum, [, group]) => sum + selectedPlans.reduce((inner, plan) => inner + (group.physical[plan] || 0), 0), 0),
-      groupedRows.reduce((sum, [, group]) => sum + selectedPlans.reduce((inner, plan) => inner + (group.financial[plan] || 0), 0), 0)
+      groupedRows.reduce((sum, [, group]) => sum + selectedPlans.reduce((inner, plan) => inner + (group.farmerShare[plan] || 0), 0), 0),
+      groupedRows.reduce((sum, [, group]) => sum + selectedPlans.reduce((inner, plan) => inner + (group.financial[plan] || 0), 0), 0),
+      groupedRows.reduce((sum, [, group]) => sum + selectedPlans.reduce((inner, plan) => inner + (group.total[plan] || 0), 0), 0)
     );
 
     const sheet = XLSX.utils.aoa_to_sheet([headers, ...rows, totalRow]);
@@ -1133,7 +1182,7 @@ const SummaryMadUpMadTable = ({ data }) => {
                   {plan}
                 </th>
               ))}
-              <th colSpan="2" style={{ textAlign: 'center' }}>कुल योग</th>
+              <th colSpan="4" style={{ textAlign: 'center' }}>कुल योग</th>
             </tr>
             <tr>
               {selectedPlans.flatMap(plan => {
@@ -1141,13 +1190,21 @@ const SummaryMadUpMadTable = ({ data }) => {
                 if (summaryWiseShowMatra) {
                   cells.push(<th key={`yw-physical-${plan}`}>आवंटित मात्रा </th>);
                 }
+                if (summaryWiseShowAnsh) {
+                  cells.push(<th key={`yw-farmer-share-${plan}`}>कृषक अंश (रु0)</th>);
+                }
                 if (summaryWiseShowAnudan) {
                   cells.push(<th key={`yw-financial-${plan}`}>राज्य सहायता (रु0)</th>);
+                }
+                if (summaryWiseShowKul) {
+                  cells.push(<th key={`yw-total-amount-${plan}`}>कुल राशि (रु0)</th>);
                 }
                 return cells;
               })}
               <th>आवंटित मात्रा</th>
+              <th>कृषक अंश (₹)</th>
               <th>राज्य सहायता (₹)</th>
+              <th>कुल राशि (₹)</th>
             </tr>
           </thead>
 
@@ -1169,10 +1226,24 @@ const SummaryMadUpMadTable = ({ data }) => {
                       </td>
                     );
                   }
+                  if (summaryWiseShowAnsh) {
+                    cells.push(
+                      <td key={`yw-farmer-share-${name}-${plan}`}>
+                        {group.farmerShare[plan] ? summaryWiseFmtR(group.farmerShare[plan]) : ''}
+                      </td>
+                    );
+                  }
                   if (summaryWiseShowAnudan) {
                     cells.push(
                       <td key={`yw-anudan-${name}-${plan}`}>
                         {group.financial[plan] ? summaryWiseFmtR(group.financial[plan]) : ''}
+                      </td>
+                    );
+                  }
+                  if (summaryWiseShowKul) {
+                    cells.push(
+                      <td key={`yw-total-amount-${name}-${plan}`}>
+                        {group.total[plan] ? summaryWiseFmtR(group.total[plan]) : ''}
                       </td>
                     );
                   }
@@ -1187,13 +1258,23 @@ const SummaryMadUpMadTable = ({ data }) => {
                 </td>
                 <td className="tot">
                   {summaryWiseFmtR(
+                    selectedPlans.reduce((sum, plan) => sum + (group.farmerShare[plan] || 0), 0)
+                  )}
+                </td>
+                <td className="tot">
+                  {summaryWiseFmtR(
                     selectedPlans.reduce((sum, plan) => sum + (group.financial[plan] || 0), 0)
+                  )}
+                </td>
+                <td className="tot">
+                  {summaryWiseFmtR(
+                    selectedPlans.reduce((sum, plan) => sum + (group.total[plan] || 0), 0)
                   )}
                 </td>
               </tr>
             )) : (
               <tr>
-                <td colSpan={2 + (summaryWiseVisibleColumns === null ? 1 : (summaryWiseVisibleColumns.includes('ikai') ? 1 : 0)) + selectedPlans.length * (summaryWiseVisibleColumns === null ? 2 : summaryWiseVisibleColumns.filter(k => k === 'matra' || k === 'anudan').length) + 2} className="dynamic-report-empty">
+                <td colSpan={2 + (summaryWiseShowIkai ? 1 : 0) + selectedPlans.length * summaryWisePlanColumnCount + 4} className="dynamic-report-empty">
                   कोई डेटा नहीं — चुने फ़िल्टर पर कुछ नहीं मिला
                 </td>
               </tr>
@@ -1213,6 +1294,12 @@ const SummaryMadUpMadTable = ({ data }) => {
                   const financialTotal = groupedRows.reduce(
                     (sum, [, group]) => sum + (group.financial[plan] || 0), 0
                   );
+                  const farmerShareTotal = groupedRows.reduce(
+                    (sum, [, group]) => sum + (group.farmerShare[plan] || 0), 0
+                  );
+                  const totalAmount = groupedRows.reduce(
+                    (sum, [, group]) => sum + (group.total[plan] || 0), 0
+                  );
 
                   const cells = [];
                   if (summaryWiseShowMatra) {
@@ -1222,10 +1309,24 @@ const SummaryMadUpMadTable = ({ data }) => {
                       </td>
                     );
                   }
+                  if (summaryWiseShowAnsh) {
+                    cells.push(
+                      <td key={`yw-total-farmer-share-${plan}`} className="tot">
+                        {farmerShareTotal ? summaryWiseFmtR(farmerShareTotal) : ''}
+                      </td>
+                    );
+                  }
                   if (summaryWiseShowAnudan) {
                     cells.push(
                       <td key={`yw-total-anudan-${plan}`} className="tot">
                         {financialTotal ? summaryWiseFmtR(financialTotal) : ''}
+                      </td>
+                    );
+                  }
+                  if (summaryWiseShowKul) {
+                    cells.push(
+                      <td key={`yw-total-amount-${plan}`} className="tot">
+                        {totalAmount ? summaryWiseFmtR(totalAmount) : ''}
                       </td>
                     );
                   }
@@ -1249,7 +1350,29 @@ const SummaryMadUpMadTable = ({ data }) => {
                     groupedRows.reduce(
                       (sum, [, group]) =>
                         sum + selectedPlans.reduce(
+                          (inner, plan) => inner + (group.farmerShare[plan] || 0), 0
+                        ),
+                      0
+                    )
+                  )}
+                </td>
+                <td className="tot">
+                  {summaryWiseFmtR(
+                    groupedRows.reduce(
+                      (sum, [, group]) =>
+                        sum + selectedPlans.reduce(
                           (inner, plan) => inner + (group.financial[plan] || 0), 0
+                        ),
+                      0
+                    )
+                  )}
+                </td>
+                <td className="tot">
+                  {summaryWiseFmtR(
+                    groupedRows.reduce(
+                      (sum, [, group]) =>
+                        sum + selectedPlans.reduce(
+                          (inner, plan) => inner + (group.total[plan] || 0), 0
                         ),
                       0
                     )
@@ -1300,6 +1423,13 @@ const DynamicReportTabs = ({ sourceData }) => {
   const [saleEndDate, setSaleEndDate] = useState(summaryInitialEndDate);
   const [saleAppliedStartDate, setSaleAppliedStartDate] = useState(summaryInitialStartDate);
   const [saleAppliedEndDate, setSaleAppliedEndDate] = useState(summaryInitialEndDate);
+
+  const [amountFilters, setAmountFilters] = useState({
+    farmerShareMin: '',
+    farmerShareMax: '',
+    totalMin: '',
+    totalMax: '',
+  });
 
   const filterRowsByDate = (data, startDate, endDate) => {
     return data.filter(row => {
@@ -1410,34 +1540,49 @@ const DynamicReportTabs = ({ sourceData }) => {
     date: item.bill_date || '',
   })), [sourceData]);
 
+  const amountFilteredRows = useMemo(() => rows.filter(row => {
+    const farmerShare = Number(row.ansh) || 0;
+    const total = Number(row.kul) || 0;
+    return (
+      (amountFilters.farmerShareMin === '' ||
+        farmerShare >= Number(amountFilters.farmerShareMin)) &&
+      (amountFilters.farmerShareMax === '' ||
+        farmerShare <= Number(amountFilters.farmerShareMax)) &&
+      (amountFilters.totalMin === '' ||
+        total >= Number(amountFilters.totalMin)) &&
+      (amountFilters.totalMax === '' ||
+        total <= Number(amountFilters.totalMax))
+    );
+  }), [rows, amountFilters]);
+
   // Apply each tab's own date range only after rows has been initialized.
   const summaryDateRows = useMemo(
-    () => filterRowsByDate(rows, summaryAppliedStartDate, summaryAppliedEndDate),
-    [rows, summaryAppliedStartDate, summaryAppliedEndDate]
+    () => filterRowsByDate(amountFilteredRows, summaryAppliedStartDate, summaryAppliedEndDate),
+    [amountFilteredRows, summaryAppliedStartDate, summaryAppliedEndDate]
   );
 
   const progressDateRows = useMemo(
-    () => filterRowsByDate(rows, progressAppliedStartDate, progressAppliedEndDate),
-    [rows, progressAppliedStartDate, progressAppliedEndDate]
+    () => filterRowsByDate(amountFilteredRows, progressAppliedStartDate, progressAppliedEndDate),
+    [amountFilteredRows, progressAppliedStartDate, progressAppliedEndDate]
   );
 
   const saleDateRows = useMemo(
-    () => filterRowsByDate(rows, saleAppliedStartDate, saleAppliedEndDate),
-    [rows, saleAppliedStartDate, saleAppliedEndDate]
+    () => filterRowsByDate(amountFilteredRows, saleAppliedStartDate, saleAppliedEndDate),
+    [amountFilteredRows, saleAppliedStartDate, saleAppliedEndDate]
   );
 
   const uniq = values => [...new Set(values.filter(v => v !== null && v !== undefined && String(v).trim() !== ''))]
     .sort((a, b) => String(a).localeCompare(String(b), 'hi'));
 
   const lists = useMemo(() => ({
-    kendra: uniq(rows.map(r => r.kendra)),
-    kraya: uniq(rows.map(r => r.kraya)),
-    vahan: uniq(rows.map(r => r.vahan)),
-    nivesh: uniq(rows.map(r => r.nivesh)),
-    upnivesh: uniq(rows.map(r => r.upnivesh)),
-    block: uniq(rows.map(r => r.block)),
-    vidhan: uniq(rows.map(r => r.vidhan)),
-  }), [rows]);
+    kendra: uniq(amountFilteredRows.map(r => r.kendra)),
+    kraya: uniq(amountFilteredRows.map(r => r.kraya)),
+    vahan: uniq(amountFilteredRows.map(r => r.vahan)),
+    nivesh: uniq(amountFilteredRows.map(r => r.nivesh)),
+    upnivesh: uniq(amountFilteredRows.map(r => r.upnivesh)),
+    block: uniq(amountFilteredRows.map(r => r.block)),
+    vidhan: uniq(amountFilteredRows.map(r => r.vidhan)),
+  }), [amountFilteredRows]);
 
   const getOptions = (section, field) => lists[field] || [];
 
@@ -1492,7 +1637,7 @@ const DynamicReportTabs = ({ sourceData }) => {
     const anchorRef = getOpenFilterAnchorRef(id);
 
     return (
-      <div className="dynamic-report-filter-wrap">
+      <div className="dynamic-report-filter-wrap" style={{ minWidth: '180px' }}>
         <button
           ref={anchorRef}
           type="button"
@@ -1673,22 +1818,28 @@ const DynamicReportTabs = ({ sourceData }) => {
     { key: 'sno', label: 'क्रम संख्या' },
     { key: 'vahan', label: 'योजना का नाम' },
     { key: 'matra', label: 'आवंटित मात्रा ' },
+    { key: 'ansh', label: 'कृषक अंश (रु0)' },
     { key: 'anudan', label: 'राज्य सहायता (रु0)' },
+    { key: 'kul', label: 'कुल राशि (रु0)' },
   ];
 
   // Existing scheme-wise summary table (kept as the first summary table).
   const SummaryPlanTable = () => {
     const map = new Map();
     summaryRows.forEach(r => {
-      if (!map.has(r.vahan)) map.set(r.vahan, { matra: 0, anudan: 0 });
+      if (!map.has(r.vahan)) {
+        map.set(r.vahan, { matra: 0, ansh: 0, anudan: 0, kul: 0 });
+      }
       const g = map.get(r.vahan);
       g.matra += r.matra;
+      g.ansh += r.ansh;
       g.anudan += r.anudan;
+      g.kul += r.kul;
     });
 
     const groups = [...map.entries()]
-      .filter(([name, g]) => g.matra > 0 && g.anudan > 0)
-      .sort((a, b) => b[1].anudan - a[1].anudan);
+      .filter(([, g]) => g.matra > 0 || g.ansh > 0 || g.anudan > 0 || g.kul > 0)
+      .sort((a, b) => b[1].kul - a[1].kul);
 
     const visible = summaryPlanColumns === null
       ? summaryPlanDefs.map(c => c.key)
@@ -1696,7 +1847,9 @@ const DynamicReportTabs = ({ sourceData }) => {
     const show = key => visible.includes(key);
 
     const totalMatra = groups.reduce((s, [, g]) => s + g.matra, 0);
+    const totalAnsh = groups.reduce((s, [, g]) => s + g.ansh, 0);
     const totalAnudan = groups.reduce((s, [, g]) => s + g.anudan, 0);
+    const totalKul = groups.reduce((s, [, g]) => s + g.kul, 0);
 
     return (
       <>
@@ -1709,14 +1862,16 @@ const DynamicReportTabs = ({ sourceData }) => {
         <div className="dynamic-report-table-scroll" style={{ width: '100%', overflowX: 'auto' }}>
           <table
             className="dynamic-report-table"
-            style={{ width: '100%', minWidth: '760px', tableLayout: 'auto' }}
+            style={{ width: '100%', minWidth: '940px', tableLayout: 'auto' }}
           >
             <thead>
               <tr>
                 {show('sno') && <th>#</th>}
                 {show('vahan') && <th>योजना का नाम</th>}
                 {show('matra') && <th>आवंटित मात्रा </th>}
+                {show('ansh') && <th>कृषक अंश (रु0)</th>}
                 {show('anudan') && <th>राज्य सहायता (रु0)</th>}
+                {show('kul') && <th>कुल राशि (रु0)</th>}
               </tr>
             </thead>
             <tbody>
@@ -1725,7 +1880,9 @@ const DynamicReportTabs = ({ sourceData }) => {
                   {show('sno') && <td>{i + 1}</td>}
                   {show('vahan') && <td>{name}</td>}
                   {show('matra') && <td>{fmtN(g.matra)}</td>}
+                  {show('ansh') && <td>{fmtR(g.ansh)}</td>}
                   {show('anudan') && <td>{fmtR(g.anudan)}</td>}
+                  {show('kul') && <td>{fmtR(g.kul)}</td>}
                 </tr>
               )) : (
                 <tr>
@@ -1740,7 +1897,9 @@ const DynamicReportTabs = ({ sourceData }) => {
                 <tr className="report-total-values-row">
                   {visible.map((key, index) => {
                     const value = key === 'matra' ? fmtN(totalMatra)
+                      : key === 'ansh' ? fmtR(totalAnsh)
                       : key === 'anudan' ? fmtR(totalAnudan)
+                      : key === 'kul' ? fmtR(totalKul)
                       : null;
                     const isFirst = index === 0;
                     return (
@@ -1767,13 +1926,12 @@ const DynamicReportTabs = ({ sourceData }) => {
   //
   // Column structure follows the supplied Excel/reference screenshot:
   //   क्रम संख्या | मद/उप-मद | इकाई |
-  //   योजना 1 -> आवंटित मात्रा  | राज्य सहायता (रु0) |
-  //   योजना 2 -> आवंटित मात्रा  | राज्य सहायता (रु0) | ...
+  //   योजना 1 -> आवंटित मात्रा | कृषक अंश | राज्य सहायता | कुल राशि |
+  //   योजना 2 -> आवंटित मात्रा | कृषक अंश | राज्य सहायता | कुल राशि | ...
   //   लाभार्थी
   //
   // Existing API data is used without changing the underlying records.
-  // भौतिक = allocated_quantity
-  // वित्तीय = amount_of_subsidy
+  // भौतिक = allocated_quantity; financial fields map to their API amount fields.
   // लाभार्थी is read from an existing beneficiary field if the API provides
   // one; otherwise it is shown as "-". No beneficiary value is invented.
   // ============================================================================
@@ -1900,17 +2058,25 @@ const DynamicReportTabs = ({ sourceData }) => {
 
     const hasData = (item, geo) => item.rows.some(r =>
       r[geoField] === geo &&
-      (saleMode
-        ? r.matra > 0 && r.ansh > 0
-        : r.matra > 0 || r.anudan > 0)
+      (r.matra > 0 || r.ansh > 0 || r.anudan > 0 || r.kul > 0)
     );
 
     const visibleGeo = geoList.filter(geo => groupedItems.some(item => hasData(item, geo)));
     const visibleItems = groupedItems.filter(item => visibleGeo.some(geo => hasData(item, geo)));
 
     const subColumns = saleMode
-      ? ['कृषक अंश प्रति इकाई (₹)', 'आवंटित मात्रा ', 'कृषक अंश (₹)']
-      : ['आवंटित मात्रा ', 'राज्य सहायता (₹)'];
+      ? [
+          'कृषक अंश प्रति इकाई (₹)',
+          'आवंटित मात्रा ',
+          'कृषक अंश (₹)',
+          'कुल राशि (₹)',
+        ]
+      : [
+          'आवंटित मात्रा ',
+          'कृषक अंश (₹)',
+          'राज्य सहायता (₹)',
+          'कुल राशि (₹)',
+        ];
 
     const hierarchyDefs = enableHierarchyFilters
       ? (upmadMode
@@ -1947,47 +2113,60 @@ const DynamicReportTabs = ({ sourceData }) => {
       .filter(r => r[geoField] === geo)
       .reduce((a, r) => ({
         mat: a.mat + r.matra,
-        val: a.val + (saleMode ? r.ansh : r.anudan)
-      }), { mat: 0, val: 0 });
+        ansh: a.ansh + r.ansh,
+        anudan: a.anudan + r.anudan,
+        kul: a.kul + r.kul,
+      }), { mat: 0, ansh: 0, anudan: 0, kul: 0 });
 
-    const geoTotals = Object.fromEntries(visibleGeo.map(geo => [geo, { mat: 0, val: 0 }]));
+    const geoTotals = Object.fromEntries(visibleGeo.map(geo => [
+      geo,
+      { mat: 0, ansh: 0, anudan: 0, kul: 0 },
+    ]));
     let grandMat = 0;
-    let grandVal = 0;
+    let grandAnsh = 0;
+    let grandAnudan = 0;
+    let grandKul = 0;
 
     const renderCellValues = (cellData, keyPrefix) => {
-      const rate = cellData.mat ? cellData.val / cellData.mat : 0;
+      const rate = cellData.mat ? cellData.ansh / cellData.mat : 0;
       if (saleMode) {
         return (
           <React.Fragment key={keyPrefix}>
             <td>{cellData.mat ? fmtR(rate) : ''}</td>
             <td>{cellData.mat ? fmtN(cellData.mat) : ''}</td>
-            <td>{cellData.val ? fmtR(cellData.val) : ''}</td>
+            <td>{cellData.ansh ? fmtR(cellData.ansh) : ''}</td>
+            <td>{cellData.kul ? fmtR(cellData.kul) : ''}</td>
           </React.Fragment>
         );
       }
       return (
         <React.Fragment key={keyPrefix}>
           <td>{cellData.mat ? fmtN(cellData.mat) : ''}</td>
-          <td>{cellData.val ? fmtR(cellData.val) : ''}</td>
+          <td>{cellData.ansh ? fmtR(cellData.ansh) : ''}</td>
+          <td>{cellData.anudan ? fmtR(cellData.anudan) : ''}</td>
+          <td>{cellData.kul ? fmtR(cellData.kul) : ''}</td>
         </React.Fragment>
       );
     };
 
     const renderTotalValues = (cellData, keyPrefix) => {
-      const rate = cellData.mat ? cellData.val / cellData.mat : 0;
+      const rate = cellData.mat ? cellData.ansh / cellData.mat : 0;
       if (saleMode) {
         return (
           <React.Fragment key={keyPrefix}>
             <td className="tot">{cellData.mat ? fmtR(rate) : ''}</td>
             <td className="tot">{fmtN(cellData.mat)}</td>
-            <td className="tot">{fmtR(cellData.val)}</td>
+            <td className="tot">{fmtR(cellData.ansh)}</td>
+            <td className="tot">{fmtR(cellData.kul)}</td>
           </React.Fragment>
         );
       }
       return (
         <React.Fragment key={keyPrefix}>
           <td className="tot">{fmtN(cellData.mat)}</td>
-          <td className="tot">{fmtR(cellData.val)}</td>
+          <td className="tot">{fmtR(cellData.ansh)}</td>
+          <td className="tot">{fmtR(cellData.anudan)}</td>
+          <td className="tot">{fmtR(cellData.kul)}</td>
         </React.Fragment>
       );
     };
@@ -2176,21 +2355,29 @@ const DynamicReportTabs = ({ sourceData }) => {
               <tbody>
                 {visibleItems.map((item, idx) => {
                   let rowMat = 0;
-                  let rowVal = 0;
+                  let rowAnsh = 0;
+                  let rowAnudan = 0;
+                  let rowKul = 0;
 
                   const cells = visibleGeo.flatMap((geo, geoIndex) => {
                     const c = getCell(item, geo);
                     geoTotals[geo].mat += c.mat;
-                    geoTotals[geo].val += c.val;
+                    geoTotals[geo].ansh += c.ansh;
+                    geoTotals[geo].anudan += c.anudan;
+                    geoTotals[geo].kul += c.kul;
                     rowMat += c.mat;
-                    rowVal += c.val;
+                    rowAnsh += c.ansh;
+                    rowAnudan += c.anudan;
+                    rowKul += c.kul;
                     return show(`geo_${geoIndex}`)
                       ? [renderCellValues(c, `${item.key}-${geo}`)]
                       : [];
                   });
 
                   grandMat += rowMat;
-                  grandVal += rowVal;
+                  grandAnsh += rowAnsh;
+                  grandAnudan += rowAnudan;
+                  grandKul += rowKul;
 
                   return (
                     <tr key={`${item.key}-${idx}`}>
@@ -2210,7 +2397,12 @@ const DynamicReportTabs = ({ sourceData }) => {
                       )}
                       {show('ikai') && <td>{item.ikai}</td>}
                       {cells}
-                      {show('total') && renderTotalValues({ mat: rowMat, val: rowVal }, `row-total-${idx}`)}
+                      {show('total') && renderTotalValues({
+                        mat: rowMat,
+                        ansh: rowAnsh,
+                        anudan: rowAnudan,
+                        kul: rowKul,
+                      }, `row-total-${idx}`)}
                     </tr>
                   );
                 })}
@@ -2230,7 +2422,12 @@ const DynamicReportTabs = ({ sourceData }) => {
                             ? renderTotalValues(geoTotals[geo], `footer-${geo}`)
                             : null
                         )}
-                        {show('total') && renderTotalValues({ mat: grandMat, val: grandVal }, 'footer-grand-total')}
+                        {show('total') && renderTotalValues({
+                          mat: grandMat,
+                          ansh: grandAnsh,
+                          anudan: grandAnudan,
+                          kul: grandKul,
+                        }, 'footer-grand-total')}
                       </>
                     );
                   })()}
@@ -2279,6 +2476,90 @@ const DynamicReportTabs = ({ sourceData }) => {
           ))}
       </div>
 
+      <div
+        className="dynamic-report-filterbar professional-filterbar"
+        role="group"
+        aria-label="कृषक अंश और कुल राशि फ़िल्टर"
+      >
+        <div className="dynamic-report-filter-wrap" style={{ minWidth: '180px' }}>
+          <label className="filter-label-sm" htmlFor="farmer-share-min">
+            कृषक अंश (रु0) — न्यूनतम
+          </label>
+          <Form.Control
+            id="farmer-share-min"
+            type="number"
+            step="0.01"
+            size="sm"
+            value={amountFilters.farmerShareMin}
+            onChange={event => setAmountFilters(prev => ({
+              ...prev,
+              farmerShareMin: event.target.value,
+            }))}
+          />
+        </div>
+        <div className="dynamic-report-filter-wrap" style={{ minWidth: '180px' }}>
+          <label className="filter-label-sm" htmlFor="farmer-share-max">
+            कृषक अंश (रु0) — अधिकतम
+          </label>
+          <Form.Control
+            id="farmer-share-max"
+            type="number"
+            step="0.01"
+            size="sm"
+            value={amountFilters.farmerShareMax}
+            onChange={event => setAmountFilters(prev => ({
+              ...prev,
+              farmerShareMax: event.target.value,
+            }))}
+          />
+        </div>
+        <div className="dynamic-report-filter-wrap" style={{ minWidth: '180px' }}>
+          <label className="filter-label-sm" htmlFor="total-amount-min">
+            कुल राशि (रु0) — न्यूनतम
+          </label>
+          <Form.Control
+            id="total-amount-min"
+            type="number"
+            step="0.01"
+            size="sm"
+            value={amountFilters.totalMin}
+            onChange={event => setAmountFilters(prev => ({
+              ...prev,
+              totalMin: event.target.value,
+            }))}
+          />
+        </div>
+        <div className="dynamic-report-filter-wrap" style={{ minWidth: '180px' }}>
+          <label className="filter-label-sm" htmlFor="total-amount-max">
+            कुल राशि (रु0) — अधिकतम
+          </label>
+          <Form.Control
+            id="total-amount-max"
+            type="number"
+            step="0.01"
+            size="sm"
+            value={amountFilters.totalMax}
+            onChange={event => setAmountFilters(prev => ({
+              ...prev,
+              totalMax: event.target.value,
+            }))}
+          />
+        </div>
+        <button
+          type="button"
+          className="dynamic-report-clear-btn"
+          onClick={() => setAmountFilters({
+            farmerShareMin: '',
+            farmerShareMax: '',
+            totalMin: '',
+            totalMax: '',
+          })}
+          disabled={Object.values(amountFilters).every(value => value === '')}
+        >
+          राशि फ़िल्टर हटाएं
+        </button>
+      </div>
+
       <div className="dynamic-report-content professional-report-content">
 
         {activeTab === 'saransh' && (
@@ -2315,20 +2596,48 @@ const DynamicReportTabs = ({ sourceData }) => {
                   const grouped = new Map();
                   summaryRows.forEach(row => {
                     const name = row.vahan || 'अन्य';
-                    if (!grouped.has(name)) grouped.set(name, { matra: 0, anudan: 0 });
+                    if (!grouped.has(name)) {
+                      grouped.set(name, { matra: 0, ansh: 0, anudan: 0, kul: 0 });
+                    }
                     grouped.get(name).matra += Number(row.matra) || 0;
+                    grouped.get(name).ansh += Number(row.ansh) || 0;
                     grouped.get(name).anudan += Number(row.anudan) || 0;
+                    grouped.get(name).kul += Number(row.kul) || 0;
                   });
                   const rows = [...grouped.entries()]
-                    .filter(([, values]) => values.matra > 0 && values.anudan > 0)
-                    .sort((a, b) => b[1].anudan - a[1].anudan);
+                    .filter(([, values]) =>
+                      values.matra > 0 || values.ansh > 0 ||
+                      values.anudan > 0 || values.kul > 0
+                    )
+                    .sort((a, b) => b[1].kul - a[1].kul);
                   const data = [
-                    ['क्रम संख्या', 'योजना का नाम', 'आवंटित मात्रा', 'राज्य सहायता (रु.)'],
-                    ...rows.map(([name, values], index) => [index + 1, name, values.matra, values.anudan]),
-                    ['योग', '', rows.reduce((sum, [, values]) => sum + values.matra, 0), rows.reduce((sum, [, values]) => sum + values.anudan, 0)],
+                    ['क्रम संख्या', 'योजना का नाम', 'आवंटित मात्रा', 'कृषक अंश (रु.)', 'राज्य सहायता (रु.)', 'कुल राशि (रु.)'],
+                    ...rows.map(([name, values], index) => [
+                      index + 1,
+                      name,
+                      values.matra,
+                      values.ansh,
+                      values.anudan,
+                      values.kul,
+                    ]),
+                    [
+                      'योग',
+                      '',
+                      rows.reduce((sum, [, values]) => sum + values.matra, 0),
+                      rows.reduce((sum, [, values]) => sum + values.ansh, 0),
+                      rows.reduce((sum, [, values]) => sum + values.anudan, 0),
+                      rows.reduce((sum, [, values]) => sum + values.kul, 0),
+                    ],
                   ];
                   const sheet = XLSX.utils.aoa_to_sheet(data);
-                  sheet['!cols'] = [{ wch: 14 }, { wch: 44 }, { wch: 20 }, { wch: 24 }];
+                  sheet['!cols'] = [
+                    { wch: 14 },
+                    { wch: 44 },
+                    { wch: 20 },
+                    { wch: 20 },
+                    { wch: 24 },
+                    { wch: 20 },
+                  ];
                   const workbook = XLSX.utils.book_new();
                   XLSX.utils.book_append_sheet(workbook, sheet, 'योजना वार सारांश');
                   XLSX.writeFile(workbook, 'अनुदान_वहन_योजना_वार_सारांश.xlsx');
