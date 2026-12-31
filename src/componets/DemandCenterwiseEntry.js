@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
 import {
   Container,
   Spinner,
@@ -284,13 +284,13 @@ const SummaryFilteredTable = ({ data }) => {
           onChange={(e) => setSummaryMode(e.target.value)}
         >
           <option value="financial">राज्य सहायता के अनुसार</option>
-          <option value="quantity">भौतिक पूर्ति के अनुसार</option>
+          <option value="quantity">आवंटित मात्रा के अनुसार</option>
         </select>
       </div>
 
       <div className="report-top-summary-title">
         ▣ योजना-वार{" "}
-        {summaryMode === "financial" ? "राज्य सहायता सारांश" : "भौतिक पूर्ति सारांश"}
+        {summaryMode === "financial" ? "राज्य सहायता सारांश" : "आवंटित मात्रा सारांश"}
       </div>
 
       <div style={{ overflowX: "auto" }}>
@@ -866,7 +866,7 @@ const DynamicReportTabs = ({ sourceData, centerTitle }) => {
   const summaryPlanDefs = [
     { key: "sno", label: "क्रम संख्या" },
     { key: "yojna", label: "योजना का नाम" },
-    { key: "matra", label: "भौतिक पूर्ति" },
+    { key: "matra", label: "आवंटित मात्रा" },
     { key: "anudan", label: "राज्य सहायता (₹)" },
   ];
 
@@ -906,7 +906,7 @@ const DynamicReportTabs = ({ sourceData, centerTitle }) => {
               <tr>
                 {show("sno") && <th>#</th>}
                 {show("yojna") && <th>योजना का नाम</th>}
-                {show("matra") && <th>भौतिक पूर्ति</th>}
+                {show("matra") && <th>आवंटित मात्रा</th>}
                 {show("anudan") && <th>राज्य सहायता (₹)</th>}
               </tr>
             </thead>
@@ -981,7 +981,7 @@ const DynamicReportTabs = ({ sourceData, centerTitle }) => {
 
     const summaryWiseColumnDefs = [
       { key: "ikai", label: "इकाई" },
-      { key: "matra", label: "भौतिक पूर्ति" },
+      { key: "matra", label: "आवंटित मात्रा" },
       { key: "anudan", label: "राज्य सहायता (₹)" },
     ];
 
@@ -1426,7 +1426,7 @@ const DynamicReportTabs = ({ sourceData, centerTitle }) => {
                   const cells = [];
                   if (summaryWiseShowMatra) {
                     cells.push(
-                      <th key={`yw-physical-${plan}`}>भौतिक पूर्ति</th>,
+                      <th key={`yw-physical-${plan}`}>आवंटित मात्रा</th>,
                     );
                   }
                   if (summaryWiseShowAnudan) {
@@ -1438,7 +1438,7 @@ const DynamicReportTabs = ({ sourceData, centerTitle }) => {
                 })}
                 {summaryWisePlanColumnCount > 0 && (
                   <>
-                    {summaryWiseShowMatra && <th>भौतिक पूर्ति</th>}
+                    {summaryWiseShowMatra && <th>आवंटित मात्रा</th>}
                     {summaryWiseShowAnudan && <th>राज्य सहायता (₹)</th>}
                   </>
                 )}
@@ -1737,8 +1737,8 @@ const DynamicReportTabs = ({ sourceData, centerTitle }) => {
     );
 
     const subColumns = saleMode
-      ? ["भौतिक पूर्ति", "कृषक अंश (₹)", "कुल राशि (₹)"]
-      : ["भौतिक पूर्ति", "राज्य सहायता (₹)"];
+      ? ["आवंटित मात्रा", "कृषक अंश (₹)", "कुल राशि (₹)"]
+      : ["आवंटित मात्रा", "राज्य सहायता (₹)"];
 
     const hierarchyDefs = enableHierarchyFilters
       ? upmadMode
@@ -2154,7 +2154,6 @@ const DynamicReportTabs = ({ sourceData, centerTitle }) => {
         {[
           ["saransh", "सारांश"],
           ["pragati", "योजना प्रगति विवरण"],
-          ["vivaran4401", "4401 बिक्री हेतु"],
         ].map(([key, label]) => (
           <button
             type="button"
@@ -2332,7 +2331,7 @@ const DynamicReportTabs = ({ sourceData, centerTitle }) => {
           </div>
         )}
 
-        {activeTab === "vivaran4401" && (
+        {false && (
           <div className="dynamic-report-panel">
             <h5>{fixedPlan || "4401 बिक्री हेतु"} — योजना के अनुसार</h5>
             <p className="dynamic-report-note">
@@ -2548,3 +2547,5 @@ const DemandCenterwiseEntry = () => {
 };
 
 export default DemandCenterwiseEntry;
+
+
