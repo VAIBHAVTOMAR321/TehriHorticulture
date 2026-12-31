@@ -87,7 +87,7 @@ const translations = {
   farmerSellingRate: "कृषक वि  दर (प्रति इकाई)",
   farmerSubsidyRate: "कृषक अनुदान दर (प्रति इकाई)",
   amountOfFarmerShare: "कृषक अंश (रु0)",
-  amountOfSubsidy: "अनुदान राशि (रु0)",
+  amountOfSubsidy: "राज्य सहायता राशि (रु0)",
   totalAmount: "कुल राशि (रु0)",
   anudanName: "अनुदान वहन योजना",
   remark: "रिमार्क",
@@ -841,7 +841,7 @@ const MainDashboard = () => {
           "इकाई",
           "आवंटित मात्रा ",
           "कृषक अंश (रु0)",
-          "अनुदान राशि (रु0)",
+          "राज्य सहायता राशि (रु0)",
           "कुल राशि",
         ].filter((col) => col && col.trim() !== ""); // Filter out empty columns
 
@@ -1877,7 +1877,7 @@ const MainDashboard = () => {
           .map((key) => columnDefs[key].label),
         "आवंटित मात्रा ",
         "कृषक अंश (रु0)",
-        "अनुदान राशि (रु0)",
+        "राज्य सहायता राशि (रु0)",
         "कुल राशि",
       ];
 
@@ -2855,7 +2855,7 @@ const MainDashboard = () => {
             0,
           )
           .toFixed(2),
-        "अनुदान राशि (रु0)": dataForValue
+        "राज्य सहायता राशि (रु0)": dataForValue
           .reduce(
             (sum, item) => sum + (parseFloat(item.amount_of_subsidy) || 0),
             0,
@@ -2879,8 +2879,8 @@ const MainDashboard = () => {
     totalRow["कृषक अंश (रु0)"] = summaryData
       .reduce((sum, row) => sum + (parseFloat(row["कृषक अंश (रु0)"]) || 0), 0)
       .toFixed(2);
-    totalRow["अनुदान राशि (रु0)"] = summaryData
-      .reduce((sum, row) => sum + (parseFloat(row["अनुदान राशि (रु0)"]) || 0), 0)
+    totalRow["राज्य सहायता राशि (रु0)"] = summaryData
+      .reduce((sum, row) => sum + (parseFloat(row["राज्य सहायता राशि (रु0)"]) || 0), 0)
       .toFixed(2);
     totalRow["कुल राशि"] = summaryData
       .reduce((sum, row) => sum + (parseFloat(row["कुल राशि"]) || 0), 0)
@@ -2931,7 +2931,7 @@ const MainDashboard = () => {
       ...filteredVisibleColumns,
       "आवंटित मात्रा ",
       "कृषक अंश (रु0)",
-      "अनुदान राशि (रु0)",
+      "राज्य सहायता राशि (रु0)",
       "कुल राशि",
     ];
 
@@ -2969,7 +2969,7 @@ const MainDashboard = () => {
     const amountField =
       rashiType === "कृषक अंश (रु0)"
         ? "amount_of_farmer_share"
-        : rashiType === "अनुदान राशि (रु0)"
+        : rashiType === "राज्य सहायता राशि (रु0)"
           ? "amount_of_subsidy"
           : "total_amount";
 
@@ -3033,7 +3033,7 @@ const MainDashboard = () => {
           0,
         )
         .toFixed(2);
-      row["अनुदान राशि (रु0)"] = groupData
+      row["राज्य सहायता राशि (रु0)"] = groupData
         .reduce(
           (acc, item) => acc + (parseFloat(item.amount_of_subsidy) || 0),
           0,
@@ -3061,8 +3061,8 @@ const MainDashboard = () => {
     totalRow["कृषक अंश (रु0)"] = rows
       .reduce((sum, row) => sum + (parseFloat(row["कृषक अंश (रु0)"]) || 0), 0)
       .toFixed(2);
-    totalRow["अनुदान राशि (रु0)"] = rows
-      .reduce((sum, row) => sum + (parseFloat(row["अनुदान राशि (रु0)"]) || 0), 0)
+    totalRow["राज्य सहायता राशि (रु0)"] = rows
+      .reduce((sum, row) => sum + (parseFloat(row["राज्य सहायता राशि (रु0)"]) || 0), 0)
       .toFixed(2);
     totalRow["कुल राशि"] = rows
       .reduce((sum, row) => sum + (parseFloat(row["कुल राशि"]) || 0), 0)
@@ -3075,7 +3075,7 @@ const MainDashboard = () => {
       ...dynamicColumns.flatMap((col) => [`${col}_मात्रा`, `${col}_राशि`]),
       "आवंटित मात्रा ",
       "कृषक अंश (रु0)",
-      "अनुदान राशि (रु0)",
+      "राज्य सहायता राशि (रु0)",
       "कुल राशि",
     ];
 
@@ -3837,7 +3837,7 @@ const MainDashboard = () => {
 
         row["आवंटित मात्रा "] = rowTotals.allocated_quantity.toFixed(2);
         row["कृषक अंश (रु0)"] = rowTotals.amount_of_farmer_share.toFixed(2);
-        row["अनुदान राशि (रु0)"] = rowTotals.amount_of_subsidy.toFixed(2);
+        row["राज्य सहायता राशि (रु0)"] = rowTotals.amount_of_subsidy.toFixed(2);
         row["कुल राशि"] = rowTotals.total_amount.toFixed(2);
 
         summaryData.push(row);
@@ -3921,7 +3921,7 @@ const MainDashboard = () => {
       // Add monetary columns with grand total only for totals
       totalRow["आवंटित मात्रा "] = grandTotals.allocated_quantity.toFixed(2);
       totalRow["कृषक अंश (रु0)"] = grandTotals.amount_of_farmer_share.toFixed(2);
-      totalRow["अनुदान राशि (रु0)"] = grandTotals.amount_of_subsidy.toFixed(2);
+      totalRow["राज्य सहायता राशि (रु0)"] = grandTotals.amount_of_subsidy.toFixed(2);
       totalRow["कुल राशि"] = grandTotals.total_amount.toFixed(2);
 
       // Add total row to summary data
@@ -3948,7 +3948,7 @@ const MainDashboard = () => {
                 .map((key) => columnDefs[key].label),
               "आवंटित मात्रा ",
               "कृषक अंश (रु0)",
-              "अनुदान राशि (रु0)",
+              "राज्य सहायता राशि (रु0)",
               "कुल राशि",
             ];
 
@@ -4167,9 +4167,9 @@ const MainDashboard = () => {
             col.startsWith("कुल") ||
             col === "आवंटित मात्रा " ||
             col === "कृषक अंश (रु0)" ||
-            col === "अनुदान राशि (रु0)"
+            col === "राज्य सहायता राशि (रु0)"
           ) {
-            // Use the explicit total keys placed on the rows: "आवंटित मात्रा ", "कृषक अंश (रु0)", "अनुदान राशि (रु0)", "कुल राशि"
+            // Use the explicit total keys placed on the rows: "आवंटित मात्रा ", "कृषक अंश (रु0)", "राज्य सहायता राशि (रु0)", "कुल राशि"
             const matraVal = parseFloat(row["आवंटित मात्रा "] || 0).toFixed(2);
             const darVal = parseFloat(row["कुल राशि"] || 0).toFixed(2);
             if (showMatra && showDar) newRow[col] = `${matraVal} / ${darVal}`;
@@ -4248,7 +4248,7 @@ const MainDashboard = () => {
         !c.startsWith("कुल") &&
         c !== "आवंटित मात्रा " &&
         c !== "कृषक अंश (रु0)" &&
-        c !== "अनुदान राशि (रु0)",
+        c !== "राज्य सहायता राशि (रु0)",
     );
 
     visibleColumns.forEach((col) => {
@@ -4335,7 +4335,7 @@ const MainDashboard = () => {
             .reduce((sum, row) => sum + parseFloat(row["कृषक अंश (रु0)"] || 0), 0)
             .toFixed(2);
         }
-      } else if (col === "अनुदान राशि (रु0)") {
+      } else if (col === "राज्य सहायता राशि (रु0)") {
         if (table.isAllocationTable) {
           totals[col] = filteredTableData
             .reduce(
@@ -4351,7 +4351,7 @@ const MainDashboard = () => {
         } else {
           totals[col] = filteredTableData
             .reduce(
-              (sum, row) => sum + parseFloat(row["अनुदान राशि (रु0)"] || 0),
+              (sum, row) => sum + parseFloat(row["राज्य सहायता राशि (रु0)"] || 0),
               0,
             )
             .toFixed(2);
@@ -4504,7 +4504,7 @@ const MainDashboard = () => {
         (c.startsWith("कुल") ||
           c === "आवंटित मात्रा " ||
           c === "कृषक अंश (रु0)" ||
-          c === "अनुदान राशि (रु0)") &&
+          c === "राज्य सहायता राशि (रु0)") &&
         c !== "कुल रिकॉर्ड",
     );
     const visibleClickedColsForExport = isRotated[index]
@@ -4610,14 +4610,14 @@ const MainDashboard = () => {
         !col.startsWith("कुल") &&
         col !== "आवंटित मात्रा " &&
         col !== "कृषक अंश (रु0)" &&
-        col !== "अनुदान राशि (रु0)",
+        col !== "राज्य सहायता राशि (रु0)",
     );
     const summaryColsToInclude = allClickedCols.filter(
       (col) =>
         col.startsWith("कुल") ||
         col === "आवंटित मात्रा " ||
         col === "कृषक अंश (रु0)" ||
-        col === "अनुदान राशि (रु0)",
+        col === "राज्य सहायता राशि (रु0)",
     );
 
     // For each visible dynamic column, create a transposed row
@@ -4770,7 +4770,7 @@ const MainDashboard = () => {
                 0,
               )
               .toFixed(2);
-          } else if (summaryCol === "अनुदान राशि (रु0)") {
+          } else if (summaryCol === "राज्य सहायता राशि (रु0)") {
             newRow[rh] = dynamicCols
               .reduce(
                 (s, c) =>
@@ -4840,7 +4840,7 @@ const MainDashboard = () => {
               );
             }, 0)
             .toFixed(2);
-        } else if (summaryCol === "अनुदान राशि (रु0)") {
+        } else if (summaryCol === "राज्य सहायता राशि (रु0)") {
           newRow["कुल"] = rowHeaders
             .reduce((s, rh) => {
               const r = sourceData.find((rr) => rr[firstColLabel] === rh);
@@ -5638,7 +5638,7 @@ const MainDashboard = () => {
     } else if (
       column === "आवंटित मात्रा " ||
       column === "कृषक अंश (रु0)" ||
-      column === "अनुदान राशि (रु0)" ||
+      column === "राज्य सहायता राशि (रु0)" ||
       column === "कुल राशि"
     ) {
       return tableData
@@ -6681,7 +6681,7 @@ const MainDashboard = () => {
         showIkai: selIndex <= 5 && tableColumnFilters.summary.includes("इकाई"),
         showAllocated: tableColumnFilters.summary.includes("आवंटित मात्रा "),
         showFarmer: tableColumnFilters.summary.includes("कृषक अंश (रु0)"),
-        showSubsidy: tableColumnFilters.summary.includes("अनुदान राशि (रु0)"),
+        showSubsidy: tableColumnFilters.summary.includes("राज्य सहायता राशि (रु0)"),
         showTotal: tableColumnFilters.summary.includes("कुल राशि"),
       };
 
@@ -6696,7 +6696,7 @@ const MainDashboard = () => {
       if (visible.showIkai) headers.push("इकाई");
       if (visible.showAllocated) headers.push("आवंटित मात्रा ");
       if (visible.showFarmer) headers.push("कृषक अंश (रु0)");
-      if (visible.showSubsidy) headers.push("अनुदान राशि (रु0)");
+      if (visible.showSubsidy) headers.push("राज्य सहायता राशि (रु0)");
       if (visible.showTotal) headers.push("कुल राशि");
 
       // Get flattened rows with rowspan info
@@ -7048,7 +7048,7 @@ const MainDashboard = () => {
         showIkai: selIndex <= 5 && tableColumnFilters.summary.includes("इकाई"),
         showAllocated: tableColumnFilters.summary.includes("आवंटित मात्रा "),
         showFarmer: tableColumnFilters.summary.includes("कृषक अंश (रु0)"),
-        showSubsidy: tableColumnFilters.summary.includes("अनुदान राशि (रु0)"),
+        showSubsidy: tableColumnFilters.summary.includes("राज्य सहायता राशि (रु0)"),
         showTotal: tableColumnFilters.summary.includes("कुल राशि"),
       };
 
@@ -7063,7 +7063,7 @@ const MainDashboard = () => {
       if (visible.showIkai) headers.push("इकाई");
       if (visible.showAllocated) headers.push("आवंटित मात्रा ");
       if (visible.showFarmer) headers.push("कृषक अंश (रु0)");
-      if (visible.showSubsidy) headers.push("अनुदान राशि (रु0)");
+      if (visible.showSubsidy) headers.push("राज्य सहायता राशि (रु0)");
       if (visible.showTotal) headers.push("कुल राशि");
 
       const numCols = headers.length;
@@ -7413,7 +7413,7 @@ const MainDashboard = () => {
         showIkai: selIndex <= 5 && tableColumnFilters.summary.includes("इकाई"),
         showAllocated: tableColumnFilters.summary.includes("आवंटित मात्रा "),
         showFarmer: tableColumnFilters.summary.includes("कृषक अंश (रु0)"),
-        showSubsidy: tableColumnFilters.summary.includes("अनुदान राशि (रु0)"),
+        showSubsidy: tableColumnFilters.summary.includes("राज्य सहायता राशि (रु0)"),
         showTotal: tableColumnFilters.summary.includes("कुल राशि"),
       };
 
@@ -7428,7 +7428,7 @@ const MainDashboard = () => {
       if (visible.showIkai) headers.push("इकाई");
       if (visible.showAllocated) headers.push("आवंटित मात्रा ");
       if (visible.showFarmer) headers.push("कृषक अंश (रु0)");
-      if (visible.showSubsidy) headers.push("अनुदान राशि (रु0)");
+      if (visible.showSubsidy) headers.push("राज्य सहायता राशि (रु0)");
       if (visible.showTotal) headers.push("कुल राशि");
 
       // Get flattened rows with rowspan info
@@ -7643,7 +7643,7 @@ const MainDashboard = () => {
         showIkai: selIndex <= 5 && tableColumnFilters.summary.includes("इकाई"),
         showAllocated: tableColumnFilters.summary.includes("आवंटित मात्रा "),
         showFarmer: tableColumnFilters.summary.includes("कृषक अंश (रु0)"),
-        showSubsidy: tableColumnFilters.summary.includes("अनुदान राशि (रु0)"),
+        showSubsidy: tableColumnFilters.summary.includes("राज्य सहायता राशि (रु0)"),
         showTotal: tableColumnFilters.summary.includes("कुल राशि"),
       };
 
@@ -7658,7 +7658,7 @@ const MainDashboard = () => {
       if (visible.showIkai) headers.push("इकाई");
       if (visible.showAllocated) headers.push("आवंटित मात्रा ");
       if (visible.showFarmer) headers.push("कृषक अंश (रु0)");
-      if (visible.showSubsidy) headers.push("अनुदान राशि (रु0)");
+      if (visible.showSubsidy) headers.push("राज्य सहायता राशि (रु0)");
       if (visible.showTotal) headers.push("कुल राशि");
 
       // Get flattened rows with rowspan info
@@ -8546,10 +8546,10 @@ const MainDashboard = () => {
       });
 
       // Add row totals in requested sequence:
-      // "आवंटित मात्रा ", "कृषक अंश (रु0)", "अनुदान राशि (रु0)", "कुल राशि"
+      // "आवंटित मात्रा ", "कृषक अंश (रु0)", "राज्य सहायता राशि (रु0)", "कुल राशि"
       rowData["आवंटित मात्रा "] = rowTotal.toFixed(2);
       rowData["कृषक अंश (रु0)"] = rowFarmerTotal.toFixed(2);
-      rowData["अनुदान राशि (रु0)"] = rowSubsidyTotal.toFixed(2);
+      rowData["राज्य सहायता राशि (रु0)"] = rowSubsidyTotal.toFixed(2);
       rowData["कुल राशि"] = rowDarTotal.toFixed(2);
       newTableData.push(rowData);
     });
@@ -8576,7 +8576,7 @@ const MainDashboard = () => {
 
     totalRow["आवंटित मात्रा "] = grandTotal.toFixed(2);
     totalRow["कृषक अंश (रु0)"] = grandFarmerTotal.toFixed(2);
-    totalRow["अनुदान राशि (रु0)"] = grandSubsidyTotal.toFixed(2);
+    totalRow["राज्य सहायता राशि (रु0)"] = grandSubsidyTotal.toFixed(2);
     totalRow["कुल राशि"] = grandDarTotal.toFixed(2);
     newTableData.push(totalRow);
 
@@ -8586,7 +8586,7 @@ const MainDashboard = () => {
       ...clickedColumnValues,
       "आवंटित मात्रा ",
       "कृषक अंश (रु0)",
-      "अनुदान राशि (रु0)",
+      "राज्य सहायता राशि (रु0)",
       "कुल राशि",
     ];
 
@@ -9906,7 +9906,7 @@ const MainDashboard = () => {
                                               ),
                                             "आवंटित मात्रा ",
                                             "कृषक अंश (रु0)",
-                                            "अनुदान राशि (रु0)",
+                                            "राज्य सहायता राशि (रु0)",
                                             "कुल राशि",
                                           ]}
                                           selectedColumns={
@@ -10224,7 +10224,7 @@ const MainDashboard = () => {
                                               "कृषक अंश (रु0)",
                                             ) && <th>कृषक धनराशि</th>}
                                             {tableColumnFilters.summary.includes(
-                                              "अनुदान राशि (रु0)",
+                                              "राज्य सहायता राशि (रु0)",
                                             ) && <th>सब्सिडी धनराशि</th>}
                                             {tableColumnFilters.summary.includes(
                                               "कुल राशि",
@@ -10308,7 +10308,7 @@ const MainDashboard = () => {
                                                 "इकाई",
                                                 "आवंटित मात्रा ",
                                                 "कृषक अंश (रु0)",
-                                                "अनुदान राशि (रु0)",
+                                                "राज्य सहायता राशि (रु0)",
                                                 "कुल राशि",
                                               ].filter((c) =>
                                                 tableColumnFilters.summary.includes(
@@ -10436,7 +10436,7 @@ const MainDashboard = () => {
                                                             ),
                                                           showSubsidy:
                                                             tableColumnFilters.summary.includes(
-                                                              "अनुदान राशि (रु0)",
+                                                              "राज्य सहायता राशि (रु0)",
                                                             ),
                                                           showTotal:
                                                             tableColumnFilters.summary.includes(
@@ -12166,7 +12166,7 @@ const MainDashboard = () => {
                                               </td>
                                             )}
                                             {tableColumnFilters.summary.includes(
-                                              "अनुदान राशि (रु0)",
+                                              "राज्य सहायता राशि (रु0)",
                                             ) && (
                                               <td
                                                 style={{
@@ -13606,7 +13606,7 @@ const MainDashboard = () => {
                                                     <option value="कृषक अंश (रु0)">
                                                       कृषक धनराशि
                                                     </option>
-                                                    <option value="अनुदान राशि (रु0)">
+                                                    <option value="राज्य सहायता राशि (रु0)">
                                                       सब्सिडी धनराशि
                                                     </option>
                                                   </Form.Select>
@@ -14525,7 +14525,7 @@ const MainDashboard = () => {
                                                                 col !==
                                                                   "कृषक अंश (रु0)" &&
                                                                 col !==
-                                                                  "अनुदान राशि (रु0)" &&
+                                                                  "राज्य सहायता राशि (रु0)" &&
                                                                 col !==
                                                                   "कुल राशि" && (
                                                                   <Button
@@ -14655,7 +14655,7 @@ const MainDashboard = () => {
                                                           "आवंटित मात्रा " &&
                                                         col !== "कृषक अंश (रु0)" &&
                                                         col !==
-                                                          "अनुदान राशि (रु0)",
+                                                          "राज्य सहायता राशि (रु0)",
                                                     );
 
                                                   // Special handling for Vidhan Sabha Investment table - split मात्रा and राशि into separate rows
@@ -14952,7 +14952,7 @@ const MainDashboard = () => {
                                                             col ===
                                                               "कृषक अंश (रु0)" ||
                                                             col ===
-                                                              "अनुदान राशि (रु0)";
+                                                              "राज्य सहायता राशि (रु0)";
 
                                                           // For each visible transposed column (i.e., visible original rows), map value
                                                           visibleTransposed.forEach(
@@ -15073,7 +15073,7 @@ const MainDashboard = () => {
                                                                         );
                                                                   } else if (
                                                                     col ===
-                                                                    "अनुदान राशि (रु0)"
+                                                                    "राज्य सहायता राशि (रु0)"
                                                                   ) {
                                                                     row[
                                                                       newCol
@@ -15422,7 +15422,7 @@ const MainDashboard = () => {
                                                                       );
                                                                 } else if (
                                                                   col ===
-                                                                  "अनुदान राशि (रु0)"
+                                                                  "राज्य सहायता राशि (रु0)"
                                                                 ) {
                                                                   row["कुल"] =
                                                                     filteredData
@@ -15828,7 +15828,7 @@ const MainDashboard = () => {
                                                             c !==
                                                               "कृषक अंश (रु0)" &&
                                                             c !==
-                                                              "अनुदान राशि (रु0)",
+                                                              "राज्य सहायता राशि (रु0)",
                                                         )
                                                       : table.columns.filter(
                                                           (c) =>
@@ -15843,7 +15843,7 @@ const MainDashboard = () => {
                                                             c !==
                                                               "कृषक अंश (रु0)" &&
                                                             c !==
-                                                              "अनुदान राशि (रु0)",
+                                                              "राज्य सहायता राशि (रु0)",
                                                         );
 
                                                   return table.data
@@ -16175,7 +16175,7 @@ const MainDashboard = () => {
                                                             )}
 
                                                             {visibleColumns.includes(
-                                                              "अनुदान राशि (रु0)",
+                                                              "राज्य सहायता राशि (रु0)",
                                                             ) && (
                                                               <td>
                                                                 {(() =>
@@ -16241,7 +16241,7 @@ const MainDashboard = () => {
                                                                   col !==
                                                                     "कृषक अंश (रु0)" &&
                                                                   col !==
-                                                                    "अनुदान राशि (रु0)" &&
+                                                                    "राज्य सहायता राशि (रु0)" &&
                                                                   col !==
                                                                     "कुल राशि",
                                                               )
@@ -16990,12 +16990,12 @@ const MainDashboard = () => {
                                                               </td>
                                                             )}
                                                             {visibleColumns.includes(
-                                                              "अनुदान राशि (रु0)",
+                                                              "राज्य सहायता राशि (रु0)",
                                                             ) && (
                                                               <td>
                                                                 {
                                                                   row[
-                                                                    "अनुदान राशि (रु0)"
+                                                                    "राज्य सहायता राशि (रु0)"
                                                                   ]
                                                                 }
                                                               </td>
@@ -17096,7 +17096,7 @@ const MainDashboard = () => {
                                                                   col !==
                                                                     "कृषक अंश (रु0)" &&
                                                                   col !==
-                                                                    "अनुदान राशि (रु0)",
+                                                                    "राज्य सहायता राशि (रु0)",
                                                               )
                                                               .map(
                                                                 (col, idx) => (
@@ -17201,7 +17201,7 @@ const MainDashboard = () => {
                                                                         c !==
                                                                           "कृषक अंश (रु0)" &&
                                                                         c !==
-                                                                          "अनुदान राशि (रु0)",
+                                                                          "राज्य सहायता राशि (रु0)",
                                                                     )
                                                                   : table.columns.filter(
                                                                       (c) =>
@@ -17216,7 +17216,7 @@ const MainDashboard = () => {
                                                                         c !==
                                                                           "कृषक अंश (रु0)" &&
                                                                         c !==
-                                                                          "अनुदान राशि (रु0)",
+                                                                          "राज्य सहायता राशि (रु0)",
                                                                     );
 
                                                               return (
@@ -17356,7 +17356,7 @@ const MainDashboard = () => {
                                                                   )}
 
                                                                   {visibleColumns.includes(
-                                                                    "अनुदान राशि (रु0)",
+                                                                    "राज्य सहायता राशि (रु0)",
                                                                   ) && (
                                                                     <td>
                                                                       {filteredData
@@ -17444,7 +17444,7 @@ const MainDashboard = () => {
                                                                   col !==
                                                                     "कृषक अंश (रु0)" &&
                                                                   col !==
-                                                                    "अनुदान राशि (रु0)" &&
+                                                                    "राज्य सहायता राशि (रु0)" &&
                                                                   col !==
                                                                     "कुल राशि",
                                                               )
@@ -18105,7 +18105,7 @@ const MainDashboard = () => {
                                                               </td>
                                                             )}
                                                             {visibleColumns.includes(
-                                                              "अनुदान राशि (रु0)",
+                                                              "राज्य सहायता राशि (रु0)",
                                                             ) && (
                                                               <td>
                                                                 {filteredData
@@ -18117,7 +18117,7 @@ const MainDashboard = () => {
                                                                       sum +
                                                                       parseFloat(
                                                                         row[
-                                                                          "अनुदान राशि (रु0)"
+                                                                          "राज्य सहायता राशि (रु0)"
                                                                         ] || 0,
                                                                       ),
                                                                     0,

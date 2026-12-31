@@ -25,17 +25,17 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend,
 const translations = {
   home: "MIS रिपोर्ट ",
   welcomeMessage: "टिहरी उद्यान विभाग डिजिटल प्लेटफॉर्म में आपका स्वागत है",
-  selectScheme: "क्रय योजना चुनें",
+  selectScheme: "योजना चुनें",
   selectInvestment: "उप-मद चुनें",
-  allSchemes: "सभी क्रय योजनाएं",
+  allSchemes: "सभी योजनाएं",
   allInvestments: "सभी उप-मद",
-  allocatedQuantity: "भौतिक पूर्ति ",
+  allocatedQuantity: "आवंटित मात्रा ",
   farmerShareAmount: "कृषक अंश (रु0)",
   subsidyAmount: "राज्य सहायता (रु0)",
   totalAmount: "कुल राशि (रु0)",
-  farmerSellingRate: "कृषक विक्रय दर (प्रति इकाई)",
+  farmerSellingRate: "कृषक विदर (प्रति इकाई)",
   farmerSubsidyRate: "कृषक अनुदान दर (प्रति इकाई)",
-  anudanName: "क्रय योजना",
+  anudanName: "योजना",
   remark: "रिमार्क",
   billDate: "पंजीकरण तिथि",
   loading: "लोड हो रहा है...",
@@ -45,7 +45,7 @@ const translations = {
   retry: "पुनः प्रयास करें",
   overviewTitle: "समग्र डेटा अवलोकन",
   totalRecords: "कुल रिकॉर्ड",
-  selectSchemeFirst: "पहले क्रय योजना चुनें",
+  selectSchemeFirst: "पहले योजना चुनें",
   selectPlaceholder: "चुनें...",
   noOptions: "कोई विकल्प उपलब्ध नहीं",
   startDate: "प्रारंभ तिथि",
@@ -54,11 +54,11 @@ const translations = {
   clearFilter: "फ़िल्टर हटाएं",
   dateFilter: "तिथि के अनुसार फ़िल्टर",
   dateRangeSelected: "चयनित तिथि सीमा",
-  graphsByScheme: "क्रय योजना के अनुसार ग्राफ़",
+  graphsByScheme: "योजना के अनुसार ग्राफ़",
   graphsByInvestment: "उप-मद के अनुसार ग्राफ़",
   combinedGraph: "संयुक्त ग्राफ़",
   amountComparison: "राशि तुलना",
-  schemeWiseDistribution: "क्रय क्रय योजना-वार वितरण",
+  schemeWiseDistribution: "योजना-वार वितरण",
   investmentWiseDistribution: "उप-मद-वार वितरण"
 };
 
@@ -369,9 +369,9 @@ const rashiColumnLabelExcel = {
   farmerShare: 'कृषक अंश (रु0)',
   subsidy: 'राज्य सहायता (रु0)',
   total: 'कुल राशि (रु0)',
-  farmerSellingRate: 'कृषक विक्रय दर (प्रति इकाई)',
+  farmerSellingRate: 'कृषक विदर (प्रति इकाई)',
   farmerSubsidyRate: 'कृषक अनुदान दर (प्रति इकाई)',
-  anudanName: 'क्रय योजना',
+  anudanName: 'योजना',
   remark: 'रिमार्क',
   billDate: 'पंजीकरण तिथि'
 };
@@ -652,14 +652,14 @@ const SummaryFilteredTable = ({ data }) => {
           onChange={e => setSummaryMode(e.target.value)}
         >
           <option value="financial">राज्य सहायता के अनुसार</option>
-          <option value="quantity">भौतिक पूर्ति के अनुसार</option>
+          <option value="quantity">आवंटित मात्रा के अनुसार</option>
         </select>
       </div>
 
       <div className="report-top-summary-title">
-        ▣ क्रय योजना-वार {summaryMode === 'financial'
+        ▣ योजना-वार {summaryMode === 'financial'
           ? 'वित्तीय सारांश'
-          : 'भौतिक पूर्ति सारांश'}
+          : 'आवंटित मात्रा सारांश'}
       </div>
 
       <div style={{ overflowX: 'auto' }}>
@@ -747,7 +747,7 @@ const SummaryMadUpMadTable = ({ data }) => {
   const [summaryWiseVisibleColumns, setSummaryWiseVisibleColumns] = useState(null);
   const summaryWiseColumnDefs = [
     { key: 'ikai', label: 'इकाई' },
-    { key: 'matra', label: 'भौतिक पूर्ति ' },
+    { key: 'matra', label: 'आवंटित मात्रा ' },
     { key: 'anudan', label: 'राज्य सहायता (रु0)' },
   ];
   const summaryWiseShowIkai = summaryWiseVisibleColumns === null || summaryWiseVisibleColumns.includes('ikai');
@@ -942,10 +942,10 @@ const SummaryMadUpMadTable = ({ data }) => {
     const headers = ['क्रम संख्या', rowLabel];
     if (summaryWiseShowIkai) headers.push('इकाई');
     selectedPlans.forEach(plan => {
-      if (summaryWiseShowMatra) headers.push(`${plan} — भौतिक पूर्ति`);
+      if (summaryWiseShowMatra) headers.push(`${plan} — आवंटित मात्रा`);
       if (summaryWiseShowAnudan) headers.push(`${plan} — राज्य सहायता (रु.)`);
     });
-    headers.push('कुल भौतिक पूर्ति', 'कुल वित्तीय (रु.)');
+    headers.push('कुल आवंटित मात्रा', 'कुल वित्तीय (रु.)');
 
     const rows = groupedRows.map(([name, group], index) => {
       const row = [index + 1, name];
@@ -976,7 +976,7 @@ const SummaryMadUpMadTable = ({ data }) => {
     sheet['!cols'] = headers.map(header => ({ wch: Math.min(36, Math.max(16, String(header).length + 2)) }));
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, sheet, 'मद उप-मद योजना वार');
-    XLSX.writeFile(workbook, 'मद_उप-मद_क्रय योजना-वार_विवरण.xlsx');
+    XLSX.writeFile(workbook, 'मद_उप-मद_योजना-वार_विवरण.xlsx');
   };
 
   return (
@@ -1139,14 +1139,14 @@ const SummaryMadUpMadTable = ({ data }) => {
               {selectedPlans.flatMap(plan => {
                 const cells = [];
                 if (summaryWiseShowMatra) {
-                  cells.push(<th key={`yw-physical-${plan}`}>भौतिक पूर्ति </th>);
+                  cells.push(<th key={`yw-physical-${plan}`}>आवंटित मात्रा </th>);
                 }
                 if (summaryWiseShowAnudan) {
                   cells.push(<th key={`yw-financial-${plan}`}>राज्य सहायता (रु0)</th>);
                 }
                 return cells;
               })}
-              <th>भौतिक पूर्ति</th>
+              <th>आवंटित मात्रा</th>
               <th>वित्तीय (₹)</th>
             </tr>
           </thead>
@@ -1671,8 +1671,8 @@ const DynamicReportTabs = ({ sourceData }) => {
 
   const summaryPlanDefs = [
     { key: 'sno', label: 'क्रम संख्या' },
-    { key: 'vahan', label: 'क्रय योजना का नाम' },
-    { key: 'matra', label: 'भौतिक पूर्ति ' },
+    { key: 'vahan', label: 'योजना का नाम' },
+    { key: 'matra', label: 'आवंटित मात्रा ' },
     { key: 'anudan', label: 'राज्य सहायता (रु0)' },
   ];
 
@@ -1714,8 +1714,8 @@ const DynamicReportTabs = ({ sourceData }) => {
             <thead>
               <tr>
                 {show('sno') && <th>#</th>}
-                {show('vahan') && <th>क्रय योजना का नाम</th>}
-                {show('matra') && <th>भौतिक पूर्ति </th>}
+                {show('vahan') && <th>योजना का नाम</th>}
+                {show('matra') && <th>आवंटित मात्रा </th>}
                 {show('anudan') && <th>राज्य सहायता (रु0)</th>}
               </tr>
             </thead>
@@ -1767,8 +1767,8 @@ const DynamicReportTabs = ({ sourceData }) => {
   //
   // Column structure follows the supplied Excel/reference screenshot:
   //   क्रम संख्या | मद/उप-मद | इकाई |
-  //   योजना 1 -> भौतिक पूर्ति  | राज्य सहायता (रु0) |
-  //   योजना 2 -> भौतिक पूर्ति  | राज्य सहायता (रु0) | ...
+  //   योजना 1 -> आवंटित मात्रा  | राज्य सहायता (रु0) |
+  //   योजना 2 -> आवंटित मात्रा  | राज्य सहायता (रु0) | ...
   //   लाभार्थी
   //
   // Existing API data is used without changing the underlying records.
@@ -1909,8 +1909,8 @@ const DynamicReportTabs = ({ sourceData }) => {
     const visibleItems = groupedItems.filter(item => visibleGeo.some(geo => hasData(item, geo)));
 
     const subColumns = saleMode
-      ? ['कृषक अंश प्रति इकाई (₹)', 'भौतिक पूर्ति ', 'कृषक अंश (₹)']
-      : ['भौतिक पूर्ति ', 'वित्तीय (₹)'];
+      ? ['कृषक अंश प्रति इकाई (₹)', 'आवंटित मात्रा ', 'कृषक अंश (₹)']
+      : ['आवंटित मात्रा ', 'वित्तीय (₹)'];
 
     const hierarchyDefs = enableHierarchyFilters
       ? (upmadMode
@@ -2266,7 +2266,7 @@ const DynamicReportTabs = ({ sourceData }) => {
       </div>
 
       <div className="dynamic-report-tabs professional-report-tabs">
-        {[['saransh','सारांश'],['pragati','योजना प्रगति विवरण'],['vivaran4401','विस्तृत विवरण']]
+        {[['saransh','सारांश'],['pragati','योजना प्रगति विवरण']]
           .map(([key, label]) => (
             <button
               type="button"
@@ -2283,12 +2283,12 @@ const DynamicReportTabs = ({ sourceData }) => {
 
         {activeTab === 'saransh' && (
           <div className="dynamic-report-panel">
-            <h5 style={{ marginBottom: "6px" }}>सारांश — क्रय योजना-वार मद / उप-मद विवरण</h5>
+            <h5 style={{ marginBottom: "6px" }}>सारांश — योजना-वार मद / उप-मद विवरण</h5>
 
             {/* तिथि के अनुसार फ़िल्टर सबसे ऊपर रहेगा,
                 सारांश देखें सेक्शन से पहले।
 
-                Summary tab में क्रय योजना और केंद्र वाले
+                Summary tab में योजना और केंद्र वाले
                 अतिरिक्त filters नहीं दिखाए जाएंगे। */}
 
             <ReportTabDateFilter
@@ -2302,10 +2302,10 @@ const DynamicReportTabs = ({ sourceData }) => {
               onClear={clearSummaryDateFilter}
             />
 
-            {/* सारांश देखें + क्रय योजना-वार वित्तीय/भौतिक सारांश */}
+            {/* सारांश देखें + योजना-वार वित्तीय/भौतिक सारांश */}
             <SummaryFilteredTable data={summaryRows} />
 
-            <h6 className="dynamic-report-subtitle">1) क्रय योजना के अनुसार सारांश</h6>
+            <h6 className="dynamic-report-subtitle">1) योजना के अनुसार सारांश</h6>
             <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '8px 0' }}>
               <Button
                 type="button"
@@ -2323,7 +2323,7 @@ const DynamicReportTabs = ({ sourceData }) => {
                     .filter(([, values]) => values.matra > 0 && values.anudan > 0)
                     .sort((a, b) => b[1].anudan - a[1].anudan);
                   const data = [
-                    ['क्रम संख्या', 'क्रय योजना का नाम', 'भौतिक पूर्ति', 'राज्य सहायता (रु.)'],
+                    ['क्रम संख्या', 'योजना का नाम', 'आवंटित मात्रा', 'राज्य सहायता (रु.)'],
                     ...rows.map(([name, values], index) => [index + 1, name, values.matra, values.anudan]),
                     ['योग', '', rows.reduce((sum, [, values]) => sum + values.matra, 0), rows.reduce((sum, [, values]) => sum + values.anudan, 0)],
                   ];
@@ -2340,7 +2340,7 @@ const DynamicReportTabs = ({ sourceData }) => {
             <SummaryPlanTable />
 
             <h6 className="dynamic-report-subtitle">
-              2) मद / उप-मद  के नाम अनुसार — क्रय योजना-वार
+              2) मद / उप-मद  के नाम अनुसार — योजना-वार
             </h6>
             <SummaryMadUpMadTable data={summaryRows} />
           </div>
@@ -2503,7 +2503,7 @@ const DynamicReportTabs = ({ sourceData }) => {
             </div>
 
             <FilterBar section="sale" />
-            <h6 className="dynamic-report-subtitle">योजना प्रगति मैट्रिक्स — विक्रय दर व कृषक अंश</h6>
+            <h6 className="dynamic-report-subtitle">योजना प्रगति मैट्रिक्स — विदर व कृषक अंश</h6>
 
             {/* पहला 4401 table:
                 योजना का नाम column intentionally removed. */}
@@ -2831,15 +2831,15 @@ const Dashboard = () => {
     if (!container) return;
     const cardNodes = Array.from(container.querySelectorAll('.chart-card'));
     const order = [
-      'क्रय क्रय योजना-वार', // scheme summary
-      'क्रय क्रय योजना-वार कुल सब्सिडी तुलना',
+      'योजना-वार', // scheme summary
+      'योजना-वार कुल सब्सिडी तुलना',
       'उप-मद',
       'उप-मद - योजना',
       'मद',
       'केंद्र के अनुसार',
-      'केंद्र के अनुसार क्रय क्रय योजना-वार',
+      'केंद्र के अनुसार योजना-वार',
       'विधानसभा के अनुसार',
-      'विधानसभा के अनुसार क्रय क्रय योजना-वार'
+      'विधानसभा के अनुसार योजना-वार'
     ];
 
     const getRank = (card) => {
@@ -3768,7 +3768,7 @@ const Dashboard = () => {
             <thead>
               <tr>
                 <th style="border: 1px solid #ddd; padding: 10px; color: #333; text-align: center;">कुल रिकॉर्ड</th>
-                <th style="border: 1px solid #ddd; padding: 10px; color: #333; text-align: center;">भौतिक पूर्ति </th>
+                <th style="border: 1px solid #ddd; padding: 10px; color: #333; text-align: center;">आवंटित मात्रा </th>
                 <th style="border: 1px solid #ddd; padding: 10px; color: #333; text-align: center;">किसान हिस्सेदारी</th>
                 <th style="border: 1px solid #ddd; padding: 10px; color: #333; text-align: center;">सब्सिडी</th>
                 <th style="border: 1px solid #ddd; padding: 10px; color: #333; text-align: center;">कुल राशि</th>
@@ -3789,13 +3789,13 @@ const Dashboard = () => {
          <!-- Scheme-wise Section (from UI aggregations) -->
          ${openCollapses.includes('scheme') ? `
          <div style="margin-bottom: 20px; page-break-inside: avoid;">
-           <h2 style="color: #000; font-size: 15px; border-bottom: 2px solid #000; padding-bottom: 5px; margin-bottom: 8px;">क्रय क्रय योजना-वार कुल सब्सिडी तुलना</h2>
+           <h2 style="color: #000; font-size: 15px; border-bottom: 2px solid #000; padding-bottom: 5px; margin-bottom: 8px;">योजना-वार कुल सब्सिडी तुलना</h2>
            <table style="width: 100%; border-collapse: collapse; font-size: 10px;">
              <thead>
                <tr style=" color:#000;">
                  <th style="border: 1px solid #ddd; padding: 6px; text-align: left;">#</th>
                  <th style="border: 1px solid #ddd; padding: 6px; text-align: left;">योजना</th>
-                 <th style="border: 1px solid #ddd; padding: 6px; text-align: center;">भौतिक पूर्ति </th>
+                 <th style="border: 1px solid #ddd; padding: 6px; text-align: center;">आवंटित मात्रा </th>
                  <th style="border: 1px solid #ddd; padding: 6px; text-align: center;">${rashiOptions.find(opt => opt.value === selectedRashi)?.label || 'कुल राशि'}</th>
                </tr>
              </thead>
@@ -3836,7 +3836,7 @@ const Dashboard = () => {
               <tr style="background: #ffffff; color: #000000;">
                 <th style="border:1px solid #ddd; padding:6px; color: #000000;">#</th>
                 <th style="border:1px solid #ddd; padding:6px; color: #000000; text-align:left;">उप-मद</th>
-                <th style="border:1px solid #ddd; padding:6px; color: #000000; text-align:right;">भौतिक पूर्ति </th>
+                <th style="border:1px solid #ddd; padding:6px; color: #000000; text-align:right;">आवंटित मात्रा </th>
                 <th style="border:1px solid #ddd; padding:6px; color: #000000; text-align:right;">${rashiOptions.find(opt => opt.value === selectedRashi)?.label || 'कुल राशि'}</th>
               </tr>
             </thead>
@@ -3918,7 +3918,7 @@ const Dashboard = () => {
               <tr style=" color: #000;">
                 <th style="border:1px solid #ddd; padding:6px;">#</th>
                 <th style="border:1px solid #ddd; padding:6px; text-align:left;">केंद्र</th>
-                <th style="border:1px solid #ddd; padding:6px; text-align:right;">भौतिक पूर्ति </th>
+                <th style="border:1px solid #ddd; padding:6px; text-align:right;">आवंटित मात्रा </th>
                 <th style="border:1px solid #ddd; padding:6px; text-align:right;">${rashiOptions.find(opt => opt.value === selectedRashi)?.label || 'कुल राशि'}</th>
               </tr>
             </thead>
@@ -3946,7 +3946,7 @@ const Dashboard = () => {
          <!-- Center-Scheme Combined Section (matrix with मात्रा + selectedRashi) -->
          ${openCollapses.includes('centerCombined') ? `
          <div style="margin-bottom: 20px; page-break-inside: avoid;">
-           <h2 style="color: #000; font-size: 15px; border-bottom: 2px solid #000; padding-bottom: 5px; margin-bottom: 8px;">केंद्र के अनुसार क्रय क्रय योजना-वार तुलना</h2>
+           <h2 style="color: #000; font-size: 15px; border-bottom: 2px solid #000; padding-bottom: 5px; margin-bottom: 8px;">केंद्र के अनुसार योजना-वार तुलना</h2>
            <table style="width: 100%; border-collapse: collapse; font-size: 8px; table-layout: fixed;">
              <thead>
                <tr style=" color:#000;">
@@ -4000,7 +4000,7 @@ const Dashboard = () => {
               <tr style="background: linear-gradient(135deg, #194e8b, #2d6cb5); color: white;">
                 <th style="border:1px solid #ddd; padding:6px;">#</th>
                 <th style="border:1px solid #ddd; padding:6px; text-align:left;">विधानसभा</th>
-                <th style="border:1px solid #ddd; padding:6px; text-align:right;">भौतिक पूर्ति </th>
+                <th style="border:1px solid #ddd; padding:6px; text-align:right;">आवंटित मात्रा </th>
                 <th style="border:1px solid #ddd; padding:6px; text-align:right;">${rashiOptions.find(opt => opt.value === selectedRashi)?.label || 'कुल राशि'}</th>
               </tr>
             </thead>
@@ -4028,7 +4028,7 @@ const Dashboard = () => {
          <!-- Vidhan Sabha Section (from UI aggregations) -->
          ${openCollapses.includes('vidhanCombined') ? `
          <div style="margin-bottom: 20px; page-break-inside: avoid;">
-           <h2 style="color: #000; font-size: 15px; border-bottom: 2px solid #000; padding-bottom: 5px; margin-bottom: 8px;">विधानसभा के अनुसार - क्रय क्रय योजना-वार तुलना</h2>
+           <h2 style="color: #000; font-size: 15px; border-bottom: 2px solid #000; padding-bottom: 5px; margin-bottom: 8px;">विधानसभा के अनुसार - योजना-वार तुलना</h2>
            <table style="width: 100%; border-collapse: collapse; font-size: 8px; table-layout: fixed;">
              <thead>
                <tr style=" color:#000;">
@@ -4082,7 +4082,7 @@ const Dashboard = () => {
                <tr>
                  <th style="border: 1px solid #ddd; padding: 6px; color: white; text-align: left;">#</th>
                  <th style="border: 1px solid #ddd; padding: 6px; color: white; text-align: left;">मद नाम</th>
-                 <th style="border: 1px solid #ddd; padding: 6px; color: white; text-align: right;">भौतिक पूर्ति </th>
+                 <th style="border: 1px solid #ddd; padding: 6px; color: white; text-align: right;">आवंटित मात्रा </th>
                  <th style="border: 1px solid #ddd; padding: 6px; color: white; text-align: right;">${rashiColumnLabelExcel[selectedRashi]}</th>
                </tr>
              </thead>
@@ -4294,7 +4294,7 @@ const Dashboard = () => {
           [`फ़िल्टर: ${getFilterStatusText()}`],
           [],
           ['सारांश'],
-          ['कुल रिकॉर्ड', 'भौतिक पूर्ति ', 'किसान हिस्सेदारी', 'सब्सिडी', 'कुल राशि'],
+          ['कुल रिकॉर्ड', 'आवंटित मात्रा ', 'किसान हिस्सेदारी', 'सब्सिडी', 'कुल राशि'],
           [
             aggregatedStats.totalRecords,
             Number(aggregatedStats.allocatedQuantity || 0).toFixed(2),
@@ -4319,7 +4319,7 @@ const Dashboard = () => {
         // Scheme-wise
         if (openCollapses.includes('scheme')) {
           const schemeRaw = schemeChartData?.rawData || {};
-          const schemeHeaders = ['#', 'योजना', 'भौतिक पूर्ति ', rashiColumnLabelExcel[selectedRashi]];
+          const schemeHeaders = ['#', 'योजना', 'आवंटित मात्रा ', rashiColumnLabelExcel[selectedRashi]];
           const schemeRows = Object.entries(schemeRaw)
             .filter(([label]) =>
               selectedTableSchemes.length === 0 ||
@@ -4335,13 +4335,13 @@ const Dashboard = () => {
 
           const ws = XLSX.utils.aoa_to_sheet([schemeHeaders, ...schemeRows]);
           ws['!cols'] = [{ wch: 6 }, { wch: 40 }, { wch: 15 }, { wch: 18 }];
-          XLSX.utils.book_append_sheet(wb, ws, 'क्रय क्रय योजना-वार');
+          XLSX.utils.book_append_sheet(wb, ws, 'योजना-वार');
         }
 
         // Investment-wise
         if (openCollapses.includes('investment')) {
           const invRaw = investmentChartData?.rawData || {};
-          const headers = ['#', 'उप-मद', 'भौतिक पूर्ति ', rashiColumnLabelExcel[selectedRashi]];
+          const headers = ['#', 'उप-मद', 'आवंटित मात्रा ', rashiColumnLabelExcel[selectedRashi]];
           const rows = Object.entries(invRaw)
             .sort((a, b) => (b[1][selectedRashi] || 0) - (a[1][selectedRashi] || 0))
             .map(([name, val], idx) => [
@@ -4409,7 +4409,7 @@ const Dashboard = () => {
         // Main investment subsidy
         if (openCollapses.includes('mainInvestment')) {
           const raw = investmentChartData?.rawData || {};
-          const headers = ['#', 'मद नाम', 'भौतिक पूर्ति ', rashiColumnLabelExcel[selectedRashi]];
+          const headers = ['#', 'मद नाम', 'आवंटित मात्रा ', rashiColumnLabelExcel[selectedRashi]];
           const rows = Object.entries(raw)
             .sort((a, b) => (b[1][selectedRashi] || 0) - (a[1][selectedRashi] || 0))
             .map(([name, val], idx) => [
@@ -4784,7 +4784,7 @@ const Dashboard = () => {
       [`फ़िल्टर: ${getFilterStatusText()}`],
       [],
       ['सारांश'],
-      ['कुल रिकॉर्ड', 'भौतिक पूर्ति ', 'किसान हिस्सेदारी', 'सब्सिडी', 'कुल राशि'],
+      ['कुल रिकॉर्ड', 'आवंटित मात्रा ', 'किसान हिस्सेदारी', 'सब्सिडी', 'कुल राशि'],
       [
         aggregatedStats.totalRecords,
         aggregatedStats.allocatedQuantity.toFixed(2),
@@ -4806,7 +4806,7 @@ const Dashboard = () => {
     // Scheme-wise Sheet (use UI aggregation order)
     if (openCollapses.includes('scheme')) {
     const schemeData = schemeChartData && schemeChartData.rawData ? schemeChartData.rawData : {};
-    const schemeHeaders = ['#', 'योजना', 'भौतिक पूर्ति ', rashiColumnLabelExcel[selectedRashi]];
+    const schemeHeaders = ['#', 'योजना', 'आवंटित मात्रा ', rashiColumnLabelExcel[selectedRashi]];
     const schemeRows = Object.entries(schemeData)
       .filter(([label]) => selectedTableSchemes.length === 0 || selectedTableSchemes.some(s => s.value === label))
       .sort((a,b)=> ((b[1][selectedRashi]||0)-(a[1][selectedRashi]||0)))
@@ -4815,13 +4815,13 @@ const Dashboard = () => {
       ]);
     const schemeWs = XLSX.utils.aoa_to_sheet([schemeHeaders, ...schemeRows]);
     schemeWs['!cols'] = [{ wch: 6 }, { wch: 40 }, { wch: 15 }, { wch: 18 }];
-    XLSX.utils.book_append_sheet(wb, schemeWs, 'क्रय क्रय योजना-वार');
+    XLSX.utils.book_append_sheet(wb, schemeWs, 'योजना-वार');
     }
 
     // Investment-wise Sheet (from UI aggregation)
     if (openCollapses.includes('investment')) {
     const invData = investmentChartData && investmentChartData.rawData ? investmentChartData.rawData : {};
-    const investmentHeaders = ['#', 'उप-मद', 'भौतिक पूर्ति ', rashiColumnLabelExcel[selectedRashi]];
+    const investmentHeaders = ['#', 'उप-मद', 'आवंटित मात्रा ', rashiColumnLabelExcel[selectedRashi]];
     const investmentRows = Object.entries(invData).sort((a,b)=> ((b[1][selectedRashi]||0)-(a[1][selectedRashi]||0))).map(([name, val], idx) => [
       idx + 1, name, ((val && val.quantity) || 0).toFixed(2), ((val && val[selectedRashi]) || 0).toFixed(2)
     ]);
@@ -4860,7 +4860,7 @@ const Dashboard = () => {
 
     // Main Investment Subsidy Sheet (match UI: name, quantity, subsidy)
     if (openCollapses.includes('mainInvestment')) {
-    const mainInvestmentHeaders = ['#', 'मद नाम', 'भौतिक पूर्ति ', rashiColumnLabelExcel[selectedRashi]];
+    const mainInvestmentHeaders = ['#', 'मद नाम', 'आवंटित मात्रा ', rashiColumnLabelExcel[selectedRashi]];
     const mainInvestmentRows = Object.entries(investmentChartData.rawData)
       .sort((a, b) => ((b[1][selectedRashi] || 0) - (a[1][selectedRashi] || 0)))
       .map(([name, val], idx) => [

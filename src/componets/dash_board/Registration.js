@@ -136,7 +136,7 @@ const vidhanSabhaOptions = [
 // Reordered according to the requested sequence
 const billingTableColumns = [
   { key: "center_name", label: "केंद्र का नाम" },
-  { key: "scheme_name", label: "क्रय योजना का नाम" },
+  { key: "scheme_name", label: "योजना का नाम" },
   { key: "investment_name", label: "मद का नाम" },
   { key: "sub_investment_name", label: "उप-मद का नाम" },
   { key: "unit", label: "इकाई" },
@@ -152,7 +152,7 @@ const billingTableColumns = [
 const billingTableColumnMapping = {
   sno: { header: "क्र.सं.", accessor: (item, index) => index + 1 },
   center_name: { header: "केंद्र का नाम", accessor: (item) => item.center_name || "" },
-  scheme_name: { header: "क्रय योजना का नाम", accessor: (item) => item.scheme_name || "" },
+  scheme_name: { header: "योजना का नाम", accessor: (item) => item.scheme_name || "" },
   investment_name: { header: "मद का नाम", accessor: (item) => item.investment_name || "" },
   sub_investment_name: { header: "उप-मद का नाम", accessor: (item) => item.sub_investment_name || "" },
   unit: { header: "इकाई", accessor: (item) => item.unit || "" },
@@ -174,7 +174,7 @@ const translations = {
   subInvestmentName: "उप-मद का नाम",
   unit: "इकाई",
   allocatedQuantity: "आवंटित मात्रा",
-  schemeName: "क्रय योजना का नाम",
+  schemeName: "योजना का नाम",
   amountOfFarmerShare: "कृषक अंश\n(रु0)",
   amountOfSubsidy: "राज्य सहायता\n(रु0)",
   totalAmount: "कुल राशि\n(रु0)",
@@ -1259,7 +1259,7 @@ const Registration = () => {
       const headers = [
         "केंद्र का नाम", "मद का नाम", "इकाई", "उप-मद का नाम",
         "आवंटित मात्रा", "कृषक अंश (रु0)",
-        "राज्य सहायता (रु0)", "कुल राशि (रु0)", "क्रय योजना का नाम",
+        "राज्य सहायता (रु0)", "कुल राशि (रु0)", "योजना का नाम",
         "पंजीकरण तिथि", "टिप्पणी", "विकास खंड का नाम", "विधानसभा का नाम",
       ];
       const sampleData = [[
@@ -1990,7 +1990,7 @@ const Registration = () => {
                 .toString()
                 .trim(),
               scheme_name: (
-                row[headerMapping["क्रय योजना का नाम"]] ||
+                row[headerMapping["योजना का नाम"]] ||
                 row[headerMapping["योजना का नाम"]] ||
                 row[headerMapping["scheme_name"]] ||
                 ""
@@ -2744,7 +2744,7 @@ const Registration = () => {
                   <li>
                     <strong>अनिवार्य फ़ील्ड:</strong> केंद्र का नाम, मद का नाम, इकाई,
                     उप-मद का नाम, आवंटित मात्रा, कृषक अंश, राज्य सहायता,
-                    कुल राशि, क्रय योजना का नाम और पंजीकरण तिथि
+                    कुल राशि, योजना का नाम और पंजीकरण तिथि
                   </li>
                   <li>
                     <strong>स्वचालित:</strong> विकास खंड और विधानसभा स्वचालित
@@ -2788,7 +2788,7 @@ const Registration = () => {
                   className="registration-form compact-form"
                 >
                   <Row>
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group className="mb-2" controlId="scheme_name">
                         <Form.Label className="small-fonts fw-bold">
                           {translations.schemeName}
@@ -2848,7 +2848,7 @@ const Registration = () => {
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group className="mb-2" controlId="investment_name">
                         <Form.Label className="small-fonts fw-bold">
                           {translations.investmentName}
@@ -2910,7 +2910,7 @@ const Registration = () => {
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group
                         className="mb-2"
                         controlId="sub_investment_name"
@@ -2977,7 +2977,7 @@ const Registration = () => {
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group className="mb-2" controlId="unit">
                         <Form.Label className="small-fonts fw-bold">
                           {translations.unit}
@@ -3042,7 +3042,7 @@ const Registration = () => {
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group
                         className="mb-2"
                         controlId="allocated_quantity"
@@ -3070,7 +3070,7 @@ const Registration = () => {
 </Row>
                   <Row>
                    
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group className="mb-2" controlId="vikas_khand_name">
                         <Form.Label className="small-fonts fw-bold">
                           {translations.vikasKhandName}
@@ -3112,7 +3112,7 @@ const Registration = () => {
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group
                         className="mb-2"
                         controlId="vidhan_sabha_name"
@@ -3157,7 +3157,7 @@ const Registration = () => {
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group className="mb-2 ">
                         <Form.Label className="small-fonts fw-bold ">
                           {/* Placeholder for alignment */}
@@ -3197,7 +3197,7 @@ const Registration = () => {
                         )}
                       </Form.Group>
                     </Col>
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group
                         className="mb-2"
                         controlId="amount_of_farmer_share"
@@ -3220,7 +3220,7 @@ const Registration = () => {
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group
                         className="mb-2"
                         controlId="amount_of_subsidy"
@@ -3245,7 +3245,7 @@ const Registration = () => {
                     </Col>
                   </Row>
                   <Row>
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group className="mb-2" controlId="total_amount">
                         <Form.Label className="small-fonts fw-bold">
                           {translations.totalAmount}
@@ -3266,7 +3266,7 @@ const Registration = () => {
                       </Form.Group>
                     </Col>
                   
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group className="mb-2" controlId="remark">
                         <Form.Label className="small-fonts fw-bold">
                           {translations.remark}
@@ -3285,7 +3285,7 @@ const Registration = () => {
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
-                    <Col xs={12} sm={6} md={2}>
+                    <Col xs={12} sm={6} md={2} style={{ flex: '0 0 20%', maxWidth: '20%' }}>
                       <Form.Group className="mb-2" controlId="bill_date">
                         <Form.Label className="small-fonts fw-bold">
                           {billingTableColumnMapping.bill_date.header}
