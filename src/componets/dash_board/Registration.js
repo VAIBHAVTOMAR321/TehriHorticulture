@@ -2258,27 +2258,70 @@ const Registration = () => {
       let successCount = 0;
       const failedItems = [...invalidRows];
 
-      for (let i = 0; i < validRows.length; i++) {
-        try {
-          const rowData = validRows[i];
-          const payload = {
-            center_name: rowData.center_name,
-            investment_name: rowData.investment_name,
-            unit: rowData.unit,
-            sub_investment_name: rowData.sub_investment_name,
-            allocated_quantity: Number(rowData.allocated_quantity) || 0,
-            amount_of_farmer_share: Number(rowData.amount_of_farmer_share) || 0,
-            amount_of_subsidy: Number(rowData.amount_of_subsidy) || 0,
-            total_amount: Number(rowData.total_amount) || 0,
-            scheme_name: rowData.scheme_name,
-            bill_date: rowData.bill_date || "",
-            remark: rowData.remark || "",
-            vikas_khand_name: rowData.vikas_khand_name || "",
-            vidhan_sabha_name: rowData.vidhan_sabha_name || "",
-          };
-          const response = await axios.post(BILLING_API_URL, payload);
+       const vikasKhandCache = {};
 
-          if (response.status === 200 || response.status === 201) {
+       for (let i = 0; i < validRows.length; i++) {
+         try {
+           const rowData = validRows[i];
+
+           // Fetch vikas khand / vidhan sabha from backend if missing (like single entry)
+           let vikasKhandName = rowData.vikas_khand_name || "";
+           let vidhanSabhaName = rowData.vidhan_sabha_name || "";
+           if ((!vikasKhandName || !vidhanSabhaName) && rowData.center_name) {
+             if (vikasKhandCache[rowData.center_name]) {
+               const cached = vikasKhandCache[rowData.center_name];
+               vikasKhandName = cached.vikas_khand_name || vikasKhandName;
+               vidhanSabhaName = cached.vidhan_sabha_name || vidhanSabhaName;
+             } else {
+               try {
+                 let response = await axios.get(
+                   `${VIKAS_KHAND_API_URL}?center_name=${encodeURIComponent(rowData.center_name)}`,
+                 );
+                 let data = response.data;
+                 if (!data || (Array.isArray(data) && data.length === 0)) {
+                   response = await axios.get(
+                     `${VIKAS_KHAND_API_URL}?search=${encodeURIComponent(rowData.center_name)}`,
+                   );
+                   data = response.data;
+                 }
+                 let vikasData = null;
+                 if (Array.isArray(data) && data.length > 0) vikasData = data[0];
+                 else if (data && typeof data === "object") {
+                   if (data.vikas_khand_name || data.vidhan_sabha_name) vikasData = data;
+                   else if (data.data && typeof data.data === "object") vikasData = data.data;
+                 }
+                 if (vikasData) {
+                   vikasKhandName = vikasData.vikas_khand_name || vikasKhandName;
+                   vidhanSabhaName = vikasData.vidhan_sabha_name || vidhanSabhaName;
+                 }
+                 vikasKhandCache[rowData.center_name] = {
+                   vikas_khand_name: vikasKhandName,
+                   vidhan_sabha_name: vidhanSabhaName,
+                 };
+               } catch (e) {
+                 console.error("Error fetching vikas khand for upload row:", e);
+               }
+             }
+           }
+
+           const payload = {
+             center_name: rowData.center_name,
+             investment_name: rowData.investment_name,
+             unit: rowData.unit,
+             sub_investment_name: rowData.sub_investment_name,
+             allocated_quantity: Number(rowData.allocated_quantity) || 0,
+             amount_of_farmer_share: Number(rowData.amount_of_farmer_share) || 0,
+             amount_of_subsidy: Number(rowData.amount_of_subsidy) || 0,
+             total_amount: Number(rowData.total_amount) || 0,
+             scheme_name: rowData.scheme_name,
+             bill_date: rowData.bill_date || "",
+             remark: rowData.remark || "",
+             vikas_khand_name: vikasKhandName,
+             vidhan_sabha_name: vidhanSabhaName,
+           };
+           const response = await axios.post(BILLING_API_URL, payload);
+
+           if (response.status === 200 || response.status === 201) {
             successCount++;
             setAllBillingItems((prev) => [payload, ...prev]);
           } else {
@@ -2288,8 +2331,8 @@ const Registration = () => {
               reason: "Upload failed",
             });
           }
-        } catch (error) {
-          const rowIndex = validRows[i].rowIndex;
+         } catch (error) {
+           const rowIndex = validRows[i].rowIndex;
           const errorMsg =
             error.response?.data?.message ||
             error.response?.data?.error ||
@@ -2322,11 +2365,13 @@ const Registration = () => {
           message: `✅ सफलता! ${successCount} रिकॉर्ड सफलतापूर्वक अपलोड किए गए।`,
         });
         fetchBillingItems();
+        clearFilters();
       } else if (successCount > 0 && failedItems.length > 0) {
         setApiError(
           `⚠️ आंशिक अपलोड: ${successCount} सफल, ${failedItems.length} विफल।`,
         );
         fetchBillingItems();
+        clearFilters();
       } else if (failedItems.length > 0) {
         setApiError(`❌ अपलोड विफल: सभी रिकॉर्ड विफल रहे।`);
       }
