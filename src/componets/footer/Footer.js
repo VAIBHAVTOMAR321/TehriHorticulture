@@ -5,6 +5,7 @@ function Footer() {
     <footer className="copyright-footer footer-positioned">
       <p>© 2026 टिहरी. All Rights Reserved | Design by &nbsp;Brainrock</p>
     </footer>
+    
   );
 }
 
