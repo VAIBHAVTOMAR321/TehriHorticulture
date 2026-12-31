@@ -32,6 +32,7 @@ const DISABLED_INPUT_STYLE = {
 const INITIAL_TABLE_FILTERS = {
   schemeType: "",
   financialYear: "",
+  schemeName: "",
 };
 
 const INITIAL_SCHEME_FORM = {
@@ -334,6 +335,12 @@ function UdyanGhatakVivran() {
       if (
         componentFilters.financialYear &&
         item.financial_year !== componentFilters.financialYear
+      ) {
+        return false;
+      }
+      if (
+        componentFilters.schemeName &&
+        item.scheme_name !== componentFilters.schemeName
       ) {
         return false;
       }
@@ -1001,6 +1008,25 @@ function UdyanGhatakVivran() {
               </select>
             </div>
 
+            <div className="col-md-5">
+              <label className="ugv-label">Yojna (Scheme Name)</label>
+              <select
+                name="schemeName"
+                value={componentFilters.schemeName}
+                onChange={handleComponentFilterChange}
+                className="ugv-input"
+              >
+                <option value="">All Yojnas</option>
+                {[...new Set(components.map((c) => c.scheme_name).filter(Boolean))].map(
+                  (yojnaOpt) => (
+                    <option key={yojnaOpt} value={yojnaOpt}>
+                      {yojnaOpt}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+
             <div className="col-md-2">
               <Button
                 variant="outline-secondary"
@@ -1017,7 +1043,7 @@ function UdyanGhatakVivran() {
         {loading ? (
           <p>Loading component details...</p>
         ) : (
-          <div className="ugv-table-wrapper">
+          <div className="ugv-table-wrapper" style={{ marginBottom: "40px" }}>
             <Table striped bordered hover className="ugv-table">
               <thead>
                 <tr>
