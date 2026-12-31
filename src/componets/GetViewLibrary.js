@@ -25,6 +25,8 @@ import "./GetViewLibrary.css";
 const LIBRARY_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/library";
 const LIBRARY_CATEGORIES_API_URL = `${LIBRARY_API_URL}/categories`;
+const CENTER_LINKS_API_URL =
+  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/center-links";
 const DETAILS_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/center-link-details-bycenter";
 const MEDIA_BASE_URL =
@@ -96,6 +98,20 @@ const getArray = (response) => {
   if (Array.isArray(d?.data?.results)) return d.data.results;
   return [];
 };
+
+const getDetailsArray = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.details)) return payload.details;
+  if (Array.isArray(payload?.data?.details)) return payload.data.details;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (payload?.data && typeof payload.data === "object" && payload.data.id) {
+    return [payload.data];
+  }
+  return [];
+};
+
+const isDataNotFound = (payload) =>
+  /data\s+not\s+found/i.test(String(payload?.message || ""));
 
 const toBoolean = (value) => {
   if (value === true || value === 1 || value === "1") return true;
@@ -316,34 +332,57 @@ const GetViewLibrary = () => {
 
     setRequestsLoading(true);
     setRequestsError("");
+    setCenterLinks([]);
+    setDetails([]);
+
+    let errorMessage = "";
 
     try {
-      const detailResponse = await axios.get(
-        `${DETAILS_API_URL}/?center_name=${encodeURIComponent(centerName)}`,
+      const linksResponse = await axios.get(
+        `${CENTER_LINKS_API_URL}/?center_name=${encodeURIComponent(centerName)}`,
         {
           headers: getHeaders(),
         },
       );
 
-      console.log("CENTER-LINK-DETAILS API:", detailResponse.data);
-
-      const requestList = Array.isArray(detailResponse?.data?.center_link)
-        ? detailResponse.data.center_link
-        : [];
-      const detailList = Array.isArray(detailResponse?.data?.details)
-        ? detailResponse.data.details
-        : [];
-
-      setCenterLinks(requestList);
-      setDetails(detailList);
+      setCenterLinks(getArray(linksResponse));
     } catch (error) {
-      console.error("Center-link-details API error:", error);
+      console.error("Center links API error:", error);
       setCenterLinks([]);
-      setDetails([]);
-      setRequestsError(
-        getError(error, "Unable to fetch center requests and responses."),
+      errorMessage = getError(error, "Unable to fetch center links.");
+    }
+
+    try {
+      const detailsResponse = await axios.get(
+        `${DETAILS_API_URL}/?center_name=${encodeURIComponent(centerName)}`,
+        { headers: getHeaders() },
       );
+      const payload = detailsResponse?.data;
+
+      if (payload?.success === false) {
+        if (!isDataNotFound(payload)) {
+          throw new Error(payload?.message || "Unable to fetch center details.");
+        }
+        setDetails([]);
+      } else {
+        setDetails(getDetailsArray(payload));
+      }
+    } catch (error) {
+      if (isDataNotFound(error?.response?.data)) {
+        setDetails([]);
+      } else {
+        console.error("Center-link-details API error:", error);
+        setDetails([]);
+        const detailError = getError(
+          error,
+          "Unable to fetch center link details.",
+        );
+        errorMessage = errorMessage
+          ? `${errorMessage} ${detailError}`
+          : detailError;
+      }
     } finally {
+      setRequestsError(errorMessage);
       setRequestsLoading(false);
     }
   };
@@ -478,14 +517,44 @@ const GetViewLibrary = () => {
           response?.data?.message || "Unable to save requirement.",
         );
       }
+      if (response?.data?.success === false) {
+        throw new Error(response?.data?.message || "Unable to save requirement.");
+      }
+
+      if (editingDetail?.id) {
+        await fetchRequests();
+      } else {
+        const createdDetail = response?.data?.data;
+        if (createdDetail && typeof createdDetail === "object") {
+          const normalizedDetail = {
+            ...createdDetail,
+            center_link: createdDetail.center_link ?? form.center_link,
+            center_name: createdDetail.center_name ?? centerName,
+          };
+          setDetails((previousDetails) => [
+            ...previousDetails.filter(
+              (detail) => String(detail?.id) !== String(normalizedDetail.id),
+            ),
+            normalizedDetail,
+          ]);
+        } else {
+          await fetchRequests();
+        }
+      }
 
       alert(
         editingDetail
           ? "Requirement updated successfully."
           : "Requirement submitted successfully.",
       );
-      closeModal();
-      await fetchRequests();
+      setShowModal(false);
+      setEditingDetail(null);
+      setForm({
+        center_link: "",
+        center_name: centerName || "",
+        remark: "",
+        multi_file: [],
+      });
     } catch (error) {
       console.error(error);
       alert(getError(error, "Unable to save requirement."));
@@ -769,7 +838,7 @@ const GetViewLibrary = () => {
             {requestsError && <div className="gvl-error">{requestsError}</div>}
             {requestsLoading ? (
               <div className="gvl-loading">Loading admin requests...</div>
-            ) : filteredRequests.length === 0 ? (
+            ) : requestsError && centerLinks.length === 0 ? null : filteredRequests.length === 0 ? (
               <div className="gvl-empty">
                 <FaClipboardList />
                 <h3>No Admin Requests Found</h3>
