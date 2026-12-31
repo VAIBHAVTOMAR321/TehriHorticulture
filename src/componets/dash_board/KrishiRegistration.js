@@ -4370,6 +4370,65 @@ const KrishiRegistration = () => {
                   className="registration-form compact-form"
                 >
                   <Row>
+                    
+                    <Col xs={12} sm={6} md={2}>
+                      <Form.Group className="mb-2" controlId="farmer_name">
+                        <Form.Label className="small-fonts fw-bold">
+                          {translations.farmerName}
+                        </Form.Label>
+                        <Form.Control
+                          type="text"
+                          name="farmer_name"
+                          value={formData.farmer_name}
+                          onChange={handleChange}
+                          isInvalid={!!errors.farmer_name}
+                          className="compact-input"
+                          placeholder="किसान का नाम दर्ज करें"
+                        />
+                        <Form.Control.Feedback type="invalid">
+                          {errors.farmer_name}
+                        </Form.Control.Feedback>
+                      </Form.Group>
+                    </Col>
+                    <Col xs={12} sm={6} md={2}>
+                      <Form.Group className="mb-2" controlId="father_name">
+                        <Form.Label className="small-fonts fw-bold">
+                          {translations.fatherName}
+                        </Form.Label>
+                        <Form.Control
+                          type="text"
+                          name="father_name"
+                          value={formData.father_name}
+                          onChange={handleChange}
+                          isInvalid={!!errors.father_name}
+                          className="compact-input"
+                          placeholder="पिता का नाम दर्ज करें"
+                        />
+                        <Form.Control.Feedback type="invalid">
+                          {errors.father_name}
+                        </Form.Control.Feedback>
+                      </Form.Group>
+                    </Col>
+                    <Col xs={12} sm={6} md={2}>
+                      <Form.Group className="mb-2" controlId="address">
+                        <Form.Label className="small-fonts fw-bold">
+                          {translations.address}
+                        </Form.Label>
+                        <Form.Control
+                          as="textarea"
+                          rows={2}
+                          name="address"
+                          value={formData.address}
+                          onChange={handleChange}
+                          isInvalid={!!errors.address}
+                          className="compact-input"
+                          placeholder="पता दर्ज करें"
+                        />
+                        <Form.Control.Feedback type="invalid">
+                          {errors.address}
+                        </Form.Control.Feedback>
+                      </Form.Group>
+                    </Col>
                       <Col xs={12} sm={6} md={2}>
                       <Form.Group className="mb-2" controlId="scheme_name">
                         <Form.Label className="small-fonts fw-bold">
@@ -4429,64 +4488,6 @@ const KrishiRegistration = () => {
                         )}
                         <Form.Control.Feedback type="invalid">
                           {errors.scheme_name}
-                        </Form.Control.Feedback>
-                      </Form.Group>
-                    </Col>
-                    <Col xs={12} sm={6} md={2}>
-                      <Form.Group className="mb-2" controlId="farmer_name">
-                        <Form.Label className="small-fonts fw-bold">
-                          {translations.farmerName}
-                        </Form.Label>
-                        <Form.Control
-                          type="text"
-                          name="farmer_name"
-                          value={formData.farmer_name}
-                          onChange={handleChange}
-                          isInvalid={!!errors.farmer_name}
-                          className="compact-input"
-                          placeholder="किसान का नाम दर्ज करें"
-                        />
-                        <Form.Control.Feedback type="invalid">
-                          {errors.farmer_name}
-                        </Form.Control.Feedback>
-                      </Form.Group>
-                    </Col>
-                    <Col xs={12} sm={6} md={2}>
-                      <Form.Group className="mb-2" controlId="father_name">
-                        <Form.Label className="small-fonts fw-bold">
-                          {translations.fatherName}
-                        </Form.Label>
-                        <Form.Control
-                          type="text"
-                          name="father_name"
-                          value={formData.father_name}
-                          onChange={handleChange}
-                          isInvalid={!!errors.father_name}
-                          className="compact-input"
-                          placeholder="पिता का नाम दर्ज करें"
-                        />
-                        <Form.Control.Feedback type="invalid">
-                          {errors.father_name}
-                        </Form.Control.Feedback>
-                      </Form.Group>
-                    </Col>
-                    <Col xs={12} sm={6} md={2}>
-                      <Form.Group className="mb-2" controlId="address">
-                        <Form.Label className="small-fonts fw-bold">
-                          {translations.address}
-                        </Form.Label>
-                        <Form.Control
-                          as="textarea"
-                          rows={2}
-                          name="address"
-                          value={formData.address}
-                          onChange={handleChange}
-                          isInvalid={!!errors.address}
-                          className="compact-input"
-                          placeholder="पता दर्ज करें"
-                        />
-                        <Form.Control.Feedback type="invalid">
-                          {errors.address}
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
