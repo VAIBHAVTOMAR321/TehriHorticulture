@@ -1475,14 +1475,14 @@ const KrishiRegistration = () => {
       .replace("vidhan_sabha", "विधानसभा")
       .replace("scheme", "योजना")
       .replace("vikas_khand", "विकास खंड")
-      .replace("supplied_item", "वस्तु")
+      .replace("supplied_item", " निवेश")
       .replace("center", "केंद्र");
     const colLabel = colKey
       .replace("_name", "")
       .replace("vidhan_sabha", "विधानसभा")
       .replace("scheme", "योजना")
       .replace("vikas_khand", "विकास खंड")
-      .replace("supplied_item", "वस्तु")
+      .replace("supplied_item", " निवेश")
       .replace("center", "केंद्र");
 
     // Determine if table is transposed
@@ -2022,7 +2022,7 @@ const KrishiRegistration = () => {
           "विधानसभा का नाम": "घनसाली",
           "विकास खंड का नाम": "भिलंगना",
           "योजना का नाम": "योजना का नाम भरें",
-          "आपूर्ति की गई निवेश का नाम": "वस्तु का नाम भरें",
+          "आपूर्ति की गई निवेश का नाम": " निवेश का नाम भरें",
           "किसान का नाम": "रामेश कुमार",
           "पिता का नाम": "सुरेश कुमार",
           "श्रेणी": "सामान्य",
@@ -2870,7 +2870,7 @@ const KrishiRegistration = () => {
         vidhan_sabha_name: ["विधानसभा का नाम", "विधानसभा", "vidhan sabha name", "vidhan_sabha_name"],
         vikas_khand_name: ["विकास खंड का नाम", "विकासखंड का नाम", "विकास खंड", "vikas khand name", "vikas_khand_name"],
         scheme_name: ["योजना का नाम", "योजना", "scheme name", "scheme_name"],
-        supplied_item_name: ["आपूर्ति की गई निवेश का नाम", "आपूर्ति की गई वस्तु का नाम", "निवेश का नाम", "supplied item name", "supplied_item_name", "item name"],
+        supplied_item_name: ["आपूर्ति की गई निवेश का नाम", "आपूर्ति की गई  निवेश का नाम", "निवेश का नाम", "supplied item name", "supplied_item_name", "item name"],
         farmer_name: ["किसान का नाम", "लाभार्थी का नाम", "farmer name", "farmer_name", "beneficiary name"],
         father_name: ["पिता का नाम", "पिता/पति का नाम", "पिता पति का नाम", "father name", "father_name"],
         category: ["श्रेणी", "वर्ग", "category"],
@@ -4330,7 +4330,7 @@ const KrishiRegistration = () => {
                   <li>कृपया सही फॉर्मेट में Excel फाइल अपलोड करें</li>
                   <li>
                     अनिवार्य फ़ील्ड: केंद्र का नाम, योजना का नाम, आपूर्ति की गई
-                    वस्तु का नाम, किसान का नाम, पिता का नाम, श्रेणी, पता, मोबाइल
+                     निवेश का नाम, किसान का नाम, पिता का नाम, श्रेणी, पता, मोबाइल
                     नंबर, आधार नंबर, बैंक खाता नंबर, IFSC कोड, इकाई, मात्रा, दर,
                     राज्य सहायता राशि
                   </li>
@@ -5492,10 +5492,10 @@ const KrishiRegistration = () => {
                         <div
                           className="summary-card p-3 h-100"
                         >
-                          <h5>आपूर्ति वस्तु सारांश</h5>
+                          <h5>आपूर्ति  निवेश सारांश</h5>
                           <div className="mt-3">
                             <p>
-                              <strong>कुल वस्तुएँ:</strong>{" "}
+                              <strong>कुल  निवेशएँ:</strong>{" "}
                               {summaryStats.suppliedItem.uniqueCount}
                             </p>
                             <p>
@@ -5601,7 +5601,7 @@ const KrishiRegistration = () => {
                           {selectedSummaryModal === "vidhan" &&
                             "विधानसभा सारांश विवरण"}
                           {selectedSummaryModal === "supplied" &&
-                            "आपूर्ति वस्तु सारांश विवरण"}
+                            "आपूर्ति  निवेश सारांश विवरण"}
                           {selectedSummaryModal === "center" &&
                             "केंद्र सारांश विवरण"}
                           {selectedSummaryModal === "scheme" &&
@@ -5854,7 +5854,7 @@ const KrishiRegistration = () => {
                           vikasBySuppliedItem,
                           "vikas_khand_name",
                           "supplied_item_name",
-                          "🏗️ विकास खंड × 📦 वस्तु (लाभार्थी, मात्रा व राशि)",
+                          "🏗️ विकास खंड × 📦  निवेश (लाभार्थी, मात्रा व राशि)",
                           "vikasSupplied",
                         )}
                         {renderCrossTabTable(
@@ -5889,7 +5889,7 @@ const KrishiRegistration = () => {
                           suppliedByVikas,
                           "supplied_item_name",
                           "vikas_khand_name",
-                          "📦 वस्तु × 🏗️ विकास खंड (लाभार्थी, मात्रा व राशि)",
+                          "📦  निवेश × 🏗️ विकास खंड (लाभार्थी, मात्रा व राशि)",
                           "suppliedVikas",
                         )}
                         {renderCrossTabTable(
@@ -6024,12 +6024,12 @@ const KrishiRegistration = () => {
 
                         <div className="mb-4 p-3 border rounded">
                           <h6 className="text-success mb-3 border-bottom pb-2">
-                            📦 वस्तु अनुसार
+                            📦  निवेश अनुसार
                           </h6>
                           <Table striped bordered hover responsive size="sm">
                             <thead>
                               <tr className="table-secondary">
-                                <th>वस्तु</th>
+                                <th> निवेश</th>
                                 <th>मात्रा</th>
                                 <th>राशि (₹)</th>
                               </tr>
@@ -6189,7 +6189,7 @@ const KrishiRegistration = () => {
                           vidhanBySuppliedItem,
                           "vidhan_sabha_name",
                           "supplied_item_name",
-                          "🔷 विधानसभा × 📦 वस्तु (लाभार्थी, मात्रा व राशि)",
+                          "🔷 विधानसभा × 📦  निवेश (लाभार्थी, मात्रा व राशि)",
                           "vidhanSupplied",
                         )}
                         {renderCrossTabTable(
@@ -6217,7 +6217,7 @@ const KrishiRegistration = () => {
                           suppliedByVidhan,
                           "supplied_item_name",
                           "vidhan_sabha_name",
-                          "📦 वस्तु × 🔷 विधानसभा (लाभार्थी, मात्रा व राशि)",
+                          "📦  निवेश × 🔷 विधानसभा (लाभार्थी, मात्रा व राशि)",
                           "suppliedVidhan",
                         )}
                         {renderCrossTabTable(
@@ -6240,7 +6240,7 @@ const KrishiRegistration = () => {
                       <>
                         <div className="mb-4 p-3 border rounded bg-light">
                           <h6 className="text-primary mb-3 border-bottom pb-2">
-                            📊 मुख्य सारांश - आपूर्ति वस्तु अनुसार
+                            📊 मुख्य सारांश - आपूर्ति  निवेश अनुसार
                           </h6>
                           <div
                             className="table-responsive"
@@ -6256,7 +6256,7 @@ const KrishiRegistration = () => {
                             >
                               <thead>
                                 <tr className="table-primary">
-                                  <th>वस्तु</th>
+                                  <th> निवेश</th>
                                   <th>लाभार्थी</th>
                                   <th>मात्रा</th>
                                   <th>राज्य सहायता राशि (₹)</th>
@@ -6518,28 +6518,28 @@ const KrishiRegistration = () => {
                           suppliedByScheme,
                           "supplied_item_name",
                           "scheme_name",
-                          "📦 वस्तु × 📋 योजना (लाभार्थी, मात्रा व राशि)",
+                          "📦  निवेश × 📋 योजना (लाभार्थी, मात्रा व राशि)",
                           "suppliedScheme",
                         )}
                         {renderCrossTabTable(
                           suppliedByVidhan,
                           "supplied_item_name",
                           "vidhan_sabha_name",
-                          "📦 वस्तु × 🔷 विधानसभा (लाभार्थी, मात्रा व राशि)",
+                          "📦  निवेश × 🔷 विधानसभा (लाभार्थी, मात्रा व राशि)",
                           "suppliedVidhan",
                         )}
                         {renderCrossTabTable(
                           suppliedByVikas,
                           "supplied_item_name",
                           "vikas_khand_name",
-                          "📦 वस्तु × 🏗️ विकास खंड (लाभार्थी, मात्रा व राशि)",
+                          "📦  निवेश × 🏗️ विकास खंड (लाभार्थी, मात्रा व राशि)",
                           "suppliedVikas",
                         )}
                         {renderCrossTabTable(
                           suppliedByCenter,
                           "supplied_item_name",
                           "center_name",
-                          "📦 वस्तु × 🏢 केंद्र (लाभार्थी, मात्रा व राशि)",
+                          "📦  निवेश × 🏢 केंद्र (लाभार्थी, मात्रा व राशि)",
                           "suppliedCenter",
                         )}
                       </>
@@ -6777,12 +6777,12 @@ const KrishiRegistration = () => {
 
                         <div className="mb-4 p-3 border rounded">
                           <h6 className="text-success mb-3 border-bottom pb-2">
-                            📦 वस्तु अनुसार
+                            📦  निवेश अनुसार
                           </h6>
                           <Table striped bordered hover responsive size="sm">
                             <thead>
                               <tr className="table-secondary">
-                                <th>वस्तु</th>
+                                <th> निवेश</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
                                 <th>राज्य सहायता राशि (₹)</th>
@@ -6883,7 +6883,7 @@ const KrishiRegistration = () => {
                           centerBySuppliedItem,
                           "center_name",
                           "supplied_item_name",
-                          "🏢 केंद्र × 📦 वस्तु (लाभार्थी, मात्रा व राशि)",
+                          "🏢 केंद्र × 📦  निवेश (लाभार्थी, मात्रा व राशि)",
                           "centerSupplied",
                         )}
                         {renderCrossTabTable(
@@ -7166,12 +7166,12 @@ const KrishiRegistration = () => {
 
                         <div className="mb-4 p-3 border rounded">
                           <h6 className="text-success mb-3 border-bottom pb-2">
-                            📦 वस्तु अनुसार
+                            📦  निवेश अनुसार
                           </h6>
                           <Table striped bordered hover responsive size="sm">
                             <thead>
                               <tr className="table-secondary">
-                                <th>वस्तु</th>
+                                <th> निवेश</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
                                 <th>राज्य सहायता राशि (₹)</th>
@@ -7295,7 +7295,7 @@ const KrishiRegistration = () => {
                           suppliedByAddress,
                           "supplied_item_name",
                           "address",
-                          "📦 वस्तु × 📍 पता (लाभार्थी, मात्रा व राशि)",
+                          "📦  निवेश × 📍 पता (लाभार्थी, मात्रा व राशि)",
                           "suppliedAddress",
                         )}
 
@@ -7317,7 +7317,7 @@ const KrishiRegistration = () => {
                           schemeBySuppliedItem,
                           "scheme_name",
                           "supplied_item_name",
-                          "📋 योजना × 📦 वस्तु (लाभार्थी, मात्रा व राशि)",
+                          "📋 योजना × 📦  निवेश (लाभार्थी, मात्रा व राशि)",
                           "schemeSupplied",
                         )}
                         {renderCrossTabTable(
