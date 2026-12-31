@@ -38,6 +38,8 @@ const VIKAS_KHAND_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/get-vikas-khand-by-center/";
 const FORM_FILTERS_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/beneficiaries-registration/";
+const SCHEME_COMPONENTS_API_URL =
+  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/scheme-components/";
 
 // Utility function to round numbers to 2 decimal places
 const roundTo2Decimals = (value) => {
@@ -407,6 +409,9 @@ const KrishiRegistration = () => {
   });
 
   const [isLoadingFilters, setIsLoadingFilters] = useState(false);
+  const [schemeComponents, setSchemeComponents] = useState([]);
+  const [isLoadingSchemeComponents, setIsLoadingSchemeComponents] =
+    useState(false);
 
   // State for multi-select delete
   const [selectedItems, setSelectedItems] = useState([]);
@@ -486,6 +491,160 @@ const KrishiRegistration = () => {
     // Convert Set back to Array and sort
     return Array.from(mergedOptions).sort();
   };
+
+  const uniqueNonEmpty = (values) =>
+    [
+      ...new Set(
+        (values || []).filter(
+          (value) =>
+            value !== null && value !== undefined && value !== "",
+        ),
+      ),
+    ];
+
+  const addOptionIfMissing = (options, value) =>
+    value && !options.includes(value) ? [...options, value] : options;
+
+  const getSchemeComponents = (schemeName) => {
+    if (!schemeName || schemeName === "Other") return null;
+    const scheme = schemeComponents.find(
+      (item) => item.scheme_name === schemeName,
+    );
+    return Array.isArray(scheme?.components) ? scheme.components : null;
+  };
+
+  const getComponentUnits = (schemeName, componentName) => {
+    if (!schemeName || !componentName || componentName === "Other")
+      return [];
+    const components = getSchemeComponents(schemeName);
+    if (!components) return [];
+    return uniqueNonEmpty(
+      components
+        .filter((item) => item.component === componentName)
+        .map((item) => item.sub_component_unit)
+        .filter(Boolean),
+    );
+  };
+
+  const apiSchemeNames = useMemo(
+    () => uniqueNonEmpty(schemeComponents.map((item) => item.scheme_name)),
+    [schemeComponents],
+  );
+
+  const schemeOptions = useMemo(() => {
+    const merged = uniqueNonEmpty([
+      ...apiSchemeNames,
+      ...formOptions.scheme_name,
+    ]);
+    return addOptionIfMissing(merged, formData.scheme_name);
+  }, [apiSchemeNames, formOptions.scheme_name, formData.scheme_name]);
+
+  const allKnownSuppliedItems = useMemo(
+    () =>
+      uniqueNonEmpty([
+        ...schemeComponents.flatMap((item) =>
+          (item.components || []).map(
+            (component) => component.component,
+          ),
+        ),
+        ...formOptions.supplied_item_name,
+      ]),
+    [schemeComponents, formOptions.supplied_item_name],
+  );
+
+  const selectedSchemeComponents = useMemo(
+    () => getSchemeComponents(formData.scheme_name),
+    [schemeComponents, formData.scheme_name],
+  );
+
+  const suppliedItemOptions = useMemo(() => {
+    if (selectedSchemeComponents === null) {
+      return addOptionIfMissing(
+        allKnownSuppliedItems,
+        formData.supplied_item_name,
+      );
+    }
+    if (selectedSchemeComponents.length === 0) {
+      return addOptionIfMissing([], formData.supplied_item_name);
+    }
+    const options = uniqueNonEmpty(
+      selectedSchemeComponents.map((item) => item.component),
+    );
+    return addOptionIfMissing(options, formData.supplied_item_name);
+  }, [
+    selectedSchemeComponents,
+    allKnownSuppliedItems,
+    formData.supplied_item_name,
+  ]);
+
+  const componentUnits = useMemo(
+    () => getComponentUnits(formData.scheme_name, formData.supplied_item_name),
+    [schemeComponents, formData.scheme_name, formData.supplied_item_name],
+  );
+
+  const unitOptions = useMemo(() => {
+    const hasScheme =
+      Boolean(formData.scheme_name) && formData.scheme_name !== "Other";
+    const hasComponent =
+      Boolean(formData.supplied_item_name) &&
+      formData.supplied_item_name !== "Other";
+    if (hasScheme && hasComponent && componentUnits.length > 0) {
+      return addOptionIfMissing(componentUnits, formData.unit);
+    }
+    return addOptionIfMissing(formOptions.unit, formData.unit);
+  }, [
+    componentUnits,
+    formOptions.unit,
+    formData.scheme_name,
+    formData.supplied_item_name,
+    formData.unit,
+  ]);
+
+  const editingSchemeComponents = getSchemeComponents(
+    editingValues.scheme_name,
+  );
+
+  const editingSuppliedItemOptions = (() => {
+    if (editingSchemeComponents === null) {
+      return addOptionIfMissing(
+        allKnownSuppliedItems,
+        editingValues.supplied_item_name,
+      );
+    }
+    if (editingSchemeComponents.length === 0) {
+      return addOptionIfMissing([], editingValues.supplied_item_name);
+    }
+    const options = uniqueNonEmpty(
+      editingSchemeComponents.map((item) => item.component),
+    );
+    return addOptionIfMissing(options, editingValues.supplied_item_name);
+  })();
+
+  const editingComponentUnits = getComponentUnits(
+    editingValues.scheme_name,
+    editingValues.supplied_item_name,
+  );
+
+  const editingUnitOptions = (() => {
+    const hasScheme =
+      Boolean(editingValues.scheme_name) &&
+      editingValues.scheme_name !== "Other";
+    const hasComponent =
+      Boolean(editingValues.supplied_item_name) &&
+      editingValues.supplied_item_name !== "Other";
+    if (hasScheme && hasComponent && editingComponentUnits.length > 0) {
+      return addOptionIfMissing(editingComponentUnits, editingValues.unit);
+    }
+    return addOptionIfMissing(formOptions.unit, editingValues.unit);
+  })();
+
+  const editingSchemeOptions = useMemo(() => {
+    const merged = uniqueNonEmpty([
+      ...apiSchemeNames,
+      ...formOptions.scheme_name,
+    ]);
+    return addOptionIfMissing(merged, editingValues.scheme_name);
+  }, [apiSchemeNames, formOptions.scheme_name, editingValues.scheme_name]);
 
   // Check device width
 
@@ -909,6 +1068,31 @@ const KrishiRegistration = () => {
     }));
     fetchBeneficiaries();
     fetchFormFilters();
+  }, []);
+
+  // Fetch the scheme/component hierarchy used to populate the form dropdowns
+  useEffect(() => {
+    const fetchSchemeComponents = async () => {
+      try {
+        setIsLoadingSchemeComponents(true);
+        const response = await axios.get(SCHEME_COMPONENTS_API_URL);
+        const data = response.data;
+        const list =
+          data && data.status && Array.isArray(data.data)
+            ? data.data
+            : Array.isArray(data)
+              ? data
+              : [];
+        setSchemeComponents(list);
+      } catch (error) {
+        console.error("Error fetching scheme components:", error);
+        setApiError("योजना विवरण लोड करने में त्रुटि हुई।");
+      } finally {
+        setIsLoadingSchemeComponents(false);
+      }
+    };
+
+    fetchSchemeComponents();
   }, []);
 
   // Fetch filters when center changes
@@ -2204,31 +2388,30 @@ const KrishiRegistration = () => {
         }));
 
         // Handle cascading dropdowns only when not in other mode
-        if (name === "supplied_item_name" && value) {
-          // Reset dependent fields
+        if (name === "scheme_name") {
+          updatedValues.supplied_item_name = "";
           updatedValues.unit = "";
-          updatedValues.category = "";
-          updatedValues.scheme_name = "";
-          setEditingOtherMode((prev) => ({
-            ...prev,
-            unit: false,
-            category: false,
-            scheme_name: false,
-          }));
-          // Fetch unit options with center_name
+        } else if (name === "supplied_item_name" && value) {
+          updatedValues.unit = "";
+          if (
+            editingValues.scheme_name &&
+            editingValues.scheme_name !== "Other"
+          ) {
+            const units = getComponentUnits(
+              editingValues.scheme_name,
+              value,
+            );
+            if (units.length === 1) {
+              updatedValues.unit = units[0];
+            }
+          }
           fetchFormFilters(value, "", editingValues.center_name);
         } else if (
           name === "category" &&
           value &&
           editingValues.supplied_item_name
         ) {
-          // Reset dependent fields
-          updatedValues.scheme_name = "";
-          setEditingOtherMode((prev) => ({
-            ...prev,
-            scheme_name: false,
-          }));
-          // Fetch scheme options with center_name
+          // Category is independent of the scheme/component hierarchy
           fetchFormFilters(
             editingValues.supplied_item_name,
             value,
@@ -3144,31 +3327,32 @@ const KrishiRegistration = () => {
         }));
 
         // Handle cascading dropdowns only when not in other mode
-        if (name === "supplied_item_name" && value) {
-          // Reset dependent fields
+        if (name === "scheme_name") {
+          // Reset dependent fields when the scheme changes
+          updatedFormData.supplied_item_name = "";
           updatedFormData.unit = "";
-          updatedFormData.category = "";
-          updatedFormData.scheme_name = "";
-          setOtherMode((prev) => ({
-            ...prev,
-            unit: false,
-            category: false,
-            scheme_name: false,
-          }));
-          // Fetch unit options with center_name
+        } else if (name === "supplied_item_name" && value) {
+          // Reset the unit and derive it from the selected scheme/component
+          updatedFormData.unit = "";
+          if (
+            formData.scheme_name &&
+            formData.scheme_name !== "Other"
+          ) {
+            const units = getComponentUnits(
+              formData.scheme_name,
+              value,
+            );
+            if (units.length === 1) {
+              updatedFormData.unit = units[0];
+            }
+          }
           fetchFormFilters(value, "", formData.center_name);
         } else if (
           name === "category" &&
           value &&
           formData.supplied_item_name
         ) {
-          // Reset dependent fields
-          updatedFormData.scheme_name = "";
-          setOtherMode((prev) => ({
-            ...prev,
-            scheme_name: false,
-          }));
-          // Fetch scheme options with center_name
+          // Category is independent of the scheme/component hierarchy
           fetchFormFilters(
             formData.supplied_item_name,
             value,
@@ -4186,6 +4370,68 @@ const KrishiRegistration = () => {
                   className="registration-form compact-form"
                 >
                   <Row>
+                      <Col xs={12} sm={6} md={2}>
+                      <Form.Group className="mb-2" controlId="scheme_name">
+                        <Form.Label className="small-fonts fw-bold">
+                          {translations.schemeName}
+                        </Form.Label>
+                        {otherMode.scheme_name ? (
+                          <div className="d-flex">
+                            <Form.Control
+                              type="text"
+                              name="scheme_name"
+                              value={formData.scheme_name}
+                              onChange={handleChange}
+                              isInvalid={!!errors.scheme_name}
+                              className="compact-input"
+                              placeholder="योजना का नाम दर्ज करें"
+                            />
+                            <Button
+                              variant="outline-secondary"
+                              size="sm"
+                              className="ms-1"
+                              onClick={() => {
+                                setOtherMode((prev) => ({
+                                  ...prev,
+                                  scheme_name: false,
+                                }));
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  scheme_name: "",
+                                }));
+                                // Refetch base options
+                                fetchFormFilters("", "", formData.center_name);
+                              }}
+                              title="विकल्प दिखाएं"
+                            >
+                              ↺
+                            </Button>
+                          </div>
+                        ) : (
+                          <Form.Select
+                            name="scheme_name"
+                            value={formData.scheme_name}
+                            onChange={handleChange}
+                            isInvalid={!!errors.scheme_name}
+                            className="compact-input"
+                            disabled={isLoadingFilters}
+                          >
+                            <option value="">
+                              {translations.selectOption}
+                            </option>
+                            {schemeOptions.map((scheme, index) => (
+                              <option key={index} value={scheme}>
+                                {scheme}
+                              </option>
+                            ))}
+                            <option value="Other">अन्य</option>
+                          </Form.Select>
+                        )}
+                        <Form.Control.Feedback type="invalid">
+                          {errors.scheme_name}
+                        </Form.Control.Feedback>
+                      </Form.Group>
+                    </Col>
                     <Col xs={12} sm={6} md={2}>
                       <Form.Group className="mb-2" controlId="farmer_name">
                         <Form.Label className="small-fonts fw-bold">
@@ -4296,7 +4542,7 @@ const KrishiRegistration = () => {
                             <option value="">
                               {translations.selectOption}
                             </option>
-                            {formOptions.supplied_item_name.map(
+                            {suppliedItemOptions.map(
                               (item, index) => (
                                 <option key={index} value={item}>
                                   {item}
@@ -4357,7 +4603,7 @@ const KrishiRegistration = () => {
                             <option value="">
                               {translations.selectOption}
                             </option>
-                            {formOptions.unit.map((unit, index) => (
+                            {unitOptions.map((unit, index) => (
                               <option key={index} value={unit}>
                                 {unit}
                               </option>
@@ -4592,68 +4838,7 @@ const KrishiRegistration = () => {
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
-                    <Col xs={12} sm={6} md={2}>
-                      <Form.Group className="mb-2" controlId="scheme_name">
-                        <Form.Label className="small-fonts fw-bold">
-                          {translations.schemeName}
-                        </Form.Label>
-                        {otherMode.scheme_name ? (
-                          <div className="d-flex">
-                            <Form.Control
-                              type="text"
-                              name="scheme_name"
-                              value={formData.scheme_name}
-                              onChange={handleChange}
-                              isInvalid={!!errors.scheme_name}
-                              className="compact-input"
-                              placeholder="योजना का नाम दर्ज करें"
-                            />
-                            <Button
-                              variant="outline-secondary"
-                              size="sm"
-                              className="ms-1"
-                              onClick={() => {
-                                setOtherMode((prev) => ({
-                                  ...prev,
-                                  scheme_name: false,
-                                }));
-                                setFormData((prev) => ({
-                                  ...prev,
-                                  scheme_name: "",
-                                }));
-                                // Refetch base options
-                                fetchFormFilters("", "", formData.center_name);
-                              }}
-                              title="विकल्प दिखाएं"
-                            >
-                              ↺
-                            </Button>
-                          </div>
-                        ) : (
-                          <Form.Select
-                            name="scheme_name"
-                            value={formData.scheme_name}
-                            onChange={handleChange}
-                            isInvalid={!!errors.scheme_name}
-                            className="compact-input"
-                            disabled={isLoadingFilters}
-                          >
-                            <option value="">
-                              {translations.selectOption}
-                            </option>
-                            {formOptions.scheme_name.map((scheme, index) => (
-                              <option key={index} value={scheme}>
-                                {scheme}
-                              </option>
-                            ))}
-                            <option value="Other">अन्य</option>
-                          </Form.Select>
-                        )}
-                        <Form.Control.Feedback type="invalid">
-                          {errors.scheme_name}
-                        </Form.Control.Feedback>
-                      </Form.Group>
-                    </Col>
+                  
                     <Col xs={12} sm={6} md={2}>
                       <Form.Group className="mb-2" controlId="vikas_khand_name">
                         <Form.Label className="small-fonts fw-bold">
@@ -5257,8 +5442,6 @@ const KrishiRegistration = () => {
                       <Col xs={12} sm={6} lg={4} xl={2}>
                         <div
                           className="summary-card p-3 h-100"
-                          style={{ cursor: "pointer" }}
-                          onClick={() => openSummaryModal("vikas")}
                         >
                           <h5>विकास खंड सारांश</h5>
                           <div className="mt-3">
@@ -5283,8 +5466,6 @@ const KrishiRegistration = () => {
                       <Col xs={12} sm={6} lg={4} xl={2}>
                         <div
                           className="summary-card p-3 h-100"
-                          style={{ cursor: "pointer" }}
-                          onClick={() => openSummaryModal("vidhan")}
                         >
                           <h5>विधानसभा सारांश</h5>
                           <div className="mt-3">
@@ -5309,8 +5490,6 @@ const KrishiRegistration = () => {
                       <Col xs={12} sm={6} lg={4} xl={2}>
                         <div
                           className="summary-card p-3 h-100"
-                          style={{ cursor: "pointer" }}
-                          onClick={() => openSummaryModal("supplied")}
                         >
                           <h5>आपूर्ति वस्तु सारांश</h5>
                           <div className="mt-3">
@@ -5332,8 +5511,6 @@ const KrishiRegistration = () => {
                       <Col xs={12} sm={6} lg={4} xl={2}>
                         <div
                           className="summary-card p-3 h-100"
-                          style={{ cursor: "pointer" }}
-                          onClick={() => openSummaryModal("center")}
                         >
                           <h5>केंद्र सारांश</h5>
                           <div className="mt-3">
@@ -5355,8 +5532,6 @@ const KrishiRegistration = () => {
                       <Col xs={12} sm={6} lg={4} xl={2}>
                         <div
                           className="summary-card p-3 h-100"
-                          style={{ cursor: "pointer" }}
-                          onClick={() => openSummaryModal("scheme")}
                         >
                           <h5>योजना सारांश</h5>
                           <div className="mt-3">
@@ -5378,8 +5553,6 @@ const KrishiRegistration = () => {
                       <Col xs={12} sm={6} lg={4} xl={2}>
                         <div
                           className="summary-card p-3 h-100"
-                          style={{ cursor: "pointer" }}
-                          onClick={() => openSummaryModal("address")}
                         >
                           <h5>पता सारांश</h5>
                           <div className="mt-3">
@@ -7426,7 +7599,7 @@ const KrishiRegistration = () => {
                                         <option value="">
                                           {translations.selectOption}
                                         </option>
-                                        {formOptions.scheme_name.map(
+                                        {editingSchemeOptions.map(
                                           (scheme, index) => (
                                             <option key={index} value={scheme}>
                                               {scheme}
@@ -7492,7 +7665,7 @@ const KrishiRegistration = () => {
                                         <option value="">
                                           {translations.selectOption}
                                         </option>
-                                        {formOptions.supplied_item_name.map(
+                                        {editingSuppliedItemOptions.map(
                                           (item, index) => (
                                             <option key={index} value={item}>
                                               {item}
@@ -7724,7 +7897,7 @@ const KrishiRegistration = () => {
                                         <option value="">
                                           {translations.selectOption}
                                         </option>
-                                        {formOptions.unit.map((unit, index) => (
+                                        {editingUnitOptions.map((unit, index) => (
                                           <option key={index} value={unit}>
                                             {unit}
                                           </option>
